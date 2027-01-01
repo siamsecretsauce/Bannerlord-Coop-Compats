@@ -101,8 +101,9 @@ static class Setup
     /// <summary>Loads the packed DLL of one platform and returns its start-up object.</summary>
     public static object Load(bool server)
     {
-        Module = Assembly.LoadFrom(Path.Combine(Folder("BellumCivile.CoopCompat.Community"), "bin", server ? "Win64_Shipping_Server" : "Win64_Shipping_Client", "BellumCivile.CoopCompat.Community.dll"));
-        return Activator.CreateInstance(Tests.Mod("SubModule"));
+        var bin = Path.Combine(Folder("BellumCivile.CoopCompat.Community"), "bin", server ? "Win64_Shipping_Server" : "Win64_Shipping_Client");
+        Module = Assembly.LoadFrom(Path.Combine(bin, "BellumCivile.CoopCompat.Community.Core.dll"));
+        return Activator.CreateInstance(Assembly.LoadFrom(Path.Combine(bin, "BellumCivile.CoopCompat.Community.dll")).GetType("BellumCivileCoopCompat.Loader", true));
     }
 
     public static void Coop(bool server)

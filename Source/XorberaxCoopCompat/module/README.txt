@@ -1,8 +1,9 @@
-Xorberax Coop Compat 1.0.0
+Xorberax Coop Compat 1.0.1
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Xorberax's Legacy 1.0.8.8.
 
 Makes the banks, scholars, troop training and honest work of Xorberax's Legacy work in co-op.
 It has passed automated tests but has not been played in a real session yet. Back up the server's save first.
+1.0.1 fixes "could not be loaded due to a missing or conflicting dependency" at the start.
 
 INSTALL
 1. Stop the server and close the game.

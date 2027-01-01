@@ -7,6 +7,7 @@ after a relog.
 
 | | |
 |---|---|
+| Version | 1.0.1 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Xorberax's Legacy | 1.0.8.8 |
@@ -19,6 +20,9 @@ The mod's combat features (Deadly Combat, Cut Through Everyone, Friendly Fire, s
 
 It passes its automated tests, but it has **not been played in a real co-op session yet**. Try it on a copy of your world
 first.
+
+**1.0.0 doesn't start.** The game stops with "could not be loaded due to a missing or conflicting dependency", on PCs and on the
+server. 1.0.1 fixes that.
 
 ## Cause
 
@@ -114,6 +118,12 @@ An account belongs to a hero.
 Withdraw everything and repay your loans first, save, then delete the module on the server and the PCs. The save holds one
 line of text from this module, which the game ignores. Turn the mod's four features off again at the same time.
 
+## Two DLLs
+
+The game reads every type of every module before it starts the first one, when Coop's DLLs can't be found yet. So
+`XorberaxCoopCompat.dll` (`src/Loader`) uses only the game's DLLs, and loads `XorberaxCoopCompat.Core.dll` (`src/Core`) once
+Coop is there. Without Coop the second DLL is never loaded.
+
 ## Automated tests
 
 167 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
@@ -139,7 +149,10 @@ dotnet run --project tests\Tests.csproj -c Release
 ```
 
 `MODULE_DLL` has to be the copy in `Win64_Shipping_Server`, in a folder where files may be written. Add `-- nocoop` or
-`-- othercoop` for the two extra runs.
+`-- othercoop` for the two extra runs, with `MODULE_DLL` set to the copy in `Win64_Shipping_Client`.
+
+`tests\loading` starts the module in the game's own order, without Coop's DLLs at first. Run it with
+`dotnet run --project tests\loading\LoadingTests.csproj -c Release`. It also passes on Mono with the files for players' PCs.
 
 ## Build
 

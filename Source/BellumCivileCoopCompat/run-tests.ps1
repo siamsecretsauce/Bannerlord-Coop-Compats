@@ -21,5 +21,7 @@ try {
     foreach ($group in 'server', 'server-without-screens', 'server-older-mcm', 'server-has-bellum', 'server-other-version', 'server-lost-bellum', 'twice', 'pc', 'network', 'logic', 'save', 'save-without-bellum', 'save-before-bellum') {
         dotnet run -c Release --no-build -- $group | Select-String -NotMatch '^\[BellumCoopCompat\]'
     }
+    Push-Location loading
+    try { dotnet run -c Release; dotnet run -c Release --no-build -- without-harmony } finally { Pop-Location }
 }
 finally { Pop-Location }

@@ -30,13 +30,20 @@ $server = Join-Path $module 'bin\Win64_Shipping_Server'
 New-Item -ItemType Directory -Force -Path $client, $server | Out-Null
 $dll = Join-Path $client "$name.dll"
 
-$arguments = @('/nologo', '/target:library', '/optimize+', "/out:$dll")
-foreach ($file in $needed[1..($needed.Count - 1)]) { $arguments += "/reference:$file" }
-$arguments += (Join-Path $PSScriptRoot 'src\*.cs')
-& $needed[0] $arguments
-if ($LASTEXITCODE -ne 0) { throw 'The build failed.' }
+$core = Join-Path $client "$name.Core.dll"
 
-Copy-Item -LiteralPath $dll -Destination $server -Force
+# The loader is what the game reads first, so it may only use the game's own DLLs. The rest also uses Coop's.
+function Build($output, $sources, $references) {
+    $arguments = @('/nologo', '/target:library', '/optimize+', "/out:$output")
+    foreach ($file in $references) { $arguments += "/reference:$file" }
+    $arguments += (Join-Path $PSScriptRoot $sources)
+    & $needed[0] $arguments
+    if ($LASTEXITCODE -ne 0) { throw "Building $output failed." }
+}
+Build $dll 'src\Loader\*.cs' $needed[1..7]
+Build $core 'src\Core\*.cs' ($needed[1..($needed.Count - 1)] + $dll)
+
+Copy-Item -LiteralPath $dll, $core -Destination $server -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'module\SubModule.xml') -Destination $module -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'module\README.txt') -Destination $module -Force
 Write-Host "Built: $module"

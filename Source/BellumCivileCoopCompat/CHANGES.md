@@ -2,6 +2,11 @@
 
 Base: Bellum Civile Coop Compat 1.17.2 by PlueRyvius (folder `coop-compat` of https://github.com/PlueRyvius/ModderLords), made for Bellum Civile 1.5.9.
 
+## 1.18.1
+
+- The module didn't load on a server: "Could not load file or assembly '0Harmony'". The game reads all types of a module before Harmony can be found there. The game now loads a small DLL that needs only the game (`src/Loader`), and that one loads the rest, now called `BellumCivile.CoopCompat.Community.Core.dll`.
+- `tests/loading` checks this in the game's own order.
+
 ## 1.18.0, for Bellum Civile 1.5.10
 
 **Runs without ModderLords**

@@ -1,4 +1,4 @@
-Bellum Civile Coop Compat (Community Edition) 1.18.0
+Bellum Civile Coop Compat (Community Edition) 1.18.1
 For Bellum Civile 1.5.10, Bannerlord 1.5.7 and Bannerlord Coop 0.1.9.
 Unofficial port of Bellum Civile Coop Compat 1.17.2 by PlueRyvius (https://github.com/PlueRyvius/ModderLords).
 ModderLords is not needed.

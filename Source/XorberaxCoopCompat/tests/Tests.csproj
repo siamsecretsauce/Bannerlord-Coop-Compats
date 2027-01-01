@@ -4,10 +4,13 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>XorberaxCoopCompat.Tests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <NoWarn>CS8632;NU1701;MSB3277;SYSLIB0050</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="*.cs" />
     <Reference Include="XorberaxCoopCompat" HintPath="$(MODULE_DLL)" Private="false" />
+    <Reference Include="XorberaxCoopCompat.Core" HintPath="$([System.IO.Path]::GetDirectoryName($(MODULE_DLL)))/XorberaxCoopCompat.Core.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(HARMONY_BIN)/0Harmony.dll" Private="false" />
     <Reference Include="TaleWorlds.Core" HintPath="$(GAME_BIN)/TaleWorlds.Core.dll" Private="false" />
     <Reference Include="TaleWorlds.Library" HintPath="$(GAME_BIN)/TaleWorlds.Library.dll" Private="false" />
