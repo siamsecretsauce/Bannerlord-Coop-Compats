@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- GAME_BIN, SANDBOX_BIN, COOP_BIN and HARMONY_BIN are environment variables. See README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS8632;NU1701;MSB3277</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Boot.cs;Tests.cs" />
+    <ProjectReference Include="ui/SandBox.View/SandBox.View.csproj" />
+    <ProjectReference Include="ui/SandBox.GauntletUI/SandBox.GauntletUI.csproj" />
+    <Reference Include="0Harmony" HintPath="$(HARMONY_BIN)/0Harmony.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(GAME_BIN)/TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(GAME_BIN)/TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(GAME_BIN)/TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.ScreenSystem" HintPath="$(GAME_BIN)/TaleWorlds.ScreenSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.CampaignSystem" HintPath="$(GAME_BIN)/TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.Localization" HintPath="$(GAME_BIN)/TaleWorlds.Localization.dll" Private="false" />
+    <Reference Include="Common" HintPath="$(COOP_BIN)/Common.dll" Private="false" />
+    <Reference Include="GameInterface" HintPath="$(COOP_BIN)/GameInterface.dll" Private="false" />
+  </ItemGroup>
+</Project>

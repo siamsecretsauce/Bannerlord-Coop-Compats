@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- dotnet build -c Release -p:GameBin="...\Mount & Blade II Bannerlord\bin\Win64_Shipping_Client" -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(GameBin)/TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(GameBin)/TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.Engine" HintPath="$(GameBin)/TaleWorlds.Engine.dll" Private="false" />
+    <Reference Include="TaleWorlds.DotNet" HintPath="$(GameBin)/TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="TaleWorlds.MountAndBlade" HintPath="$(GameBin)/TaleWorlds.MountAndBlade.dll" Private="false" />
+  </ItemGroup>
+</Project>

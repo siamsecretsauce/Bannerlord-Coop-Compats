@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Empty stand-in for the game's SandBox.View, which needs the engine and can't load outside the game. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SandBox.View</AssemblyName>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <NoWarn>CS0649;CS0169</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="TaleWorlds.Library" HintPath="$(GAME_BIN)/TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.ScreenSystem" HintPath="$(GAME_BIN)/TaleWorlds.ScreenSystem.dll" Private="false" />
+    <Reference Include="SandBox.ViewModelCollection" HintPath="$(SANDBOX_BIN)/SandBox.ViewModelCollection.dll" Private="false" />
+  </ItemGroup>
+</Project>

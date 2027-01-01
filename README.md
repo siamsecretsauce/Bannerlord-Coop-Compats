@@ -1,1 +1,57 @@
+# Bannerlord Coop Compats
+
 This is a dump for some of my slop, please feel free to make your own forks. I'm a monkey with a keyboard.
+
+Small patches that make other people's mods behave in [Bannerlord Coop](https://github.com/Bannerlord-Coop-Team/BannerlordCoop/releases)
+with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1.9**. Other versions are untested.
+
+## The patches
+
+| Patch | What it fixes | Install on | Tested in game? |
+|---|---|---|---|
+| **Coop Banner Colour Fix** 1.1.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopBannerColourFix.zip) · [Source](Source/CoopBannerColourFix) | Banners made with [Banner Editor](https://www.nexusmods.com/mountandblade2bannerlord/mods/4944) are lost or lose their colours after a relog or restart | Server **and** every player | 1.0.0 yes. The player kingdom fix added in 1.1.0 isn't confirmed yet |
+| **Xorberax Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/XorberaxCoopCompat.zip) · [Source](Source/XorberaxCoopCompat) | Xorberax's Legacy: duplicated money and wiped accounts in the banks, plus scholars, troop training and honest work | Server **and** every player | Not yet |
+| **Heal on Kill Fix** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/HealOnKillFix.zip) · [Source](Source/HealOnKillFix) | Heal on Kill: healing by a percentage of damage does nothing. Also fixes it in single player | Only players who want it | Not yet |
+| **Coop Server Mod Runner** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopServerModRunner.zip) · [Source](Source/ServerModRunner) | Auto Resolve Rebalanced and Cultural Integration do nothing on a dedicated server | Server only | Not yet |
+
+All four pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
+change their files.
+
+## Install
+
+1. Stop the server, close the game and **back up the server's save**.
+2. Download the zip and unzip it. Inside is one module folder. Keep its name.
+3. Copy that folder to the places in the table:
+   - Server: `DedicatedServer\engine\Modules`
+   - Game: `Steam\steamapps\common\Mount & Blade II Bannerlord\Modules`
+4. Turn it on, below Coop and below the mod it patches.
+5. Read the `README.txt` inside. Some patches have one more step, such as turning a setting on.
+
+If a patch goes on the server and every player, they all need the same version or Coop won't let the player join.
+
+**Updating the banner fix from 1.0.0 or 1.1.0?** Delete the old folder on the server and every PC first. It was called
+`CoopBannerColourFix` or `DedicatedServer.CoopBannerColourFix`. Don't run both versions.
+
+**Got Heal on Kill Fix from this page before?** Its folder was called `HealOnKillFix` then. Delete that one first.
+
+## Why do two of them start with `DedicatedServer.`?
+
+Coop's join check skips modules whose id starts with that, so players can join without them. That suits a patch that is
+optional or only for the server. The prefix doesn't decide where the code runs, so please leave those names as they are.
+
+## What's in here
+
+- `Downloads`: zips that are ready to install
+- `Source`: the code of each patch, with its own README, build file and tests, for the curious
+
+## Found a problem?
+
+Open an issue with your game and Coop versions, what you did, and the patch's `.log` file if its module folder has one.
+
+## Credits and licence
+
+Unofficial, and written with Claude (Anthropic's AI model). Bannerlord Coop, the patched mods and Mount & Blade II:
+Bannerlord belong to their own authors, so please get the mods from their own pages.
+
+[GPL-3.0](LICENSE): use it, change it and share it. If you share your own version, keep it under the same licence and
+include the source.
