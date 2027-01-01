@@ -25,12 +25,19 @@ static class WithoutCoop
         object settings = Activator.CreateInstance(mod.GetType("XorberaxLegacy.Settings.Settings"));
         Type submodule = Assembly.LoadFrom(Environment.GetEnvironmentVariable("MODULE_DLL")).GetType("XorberaxCoopCompat.SubModule", true);
         object instance = Activator.CreateInstance(submodule);
-        submodule.GetMethod("InstallPlayerSide", Any).Invoke(null, null);
+        foreach (string method in new[] { "OnSubModuleLoad", "OnBeforeInitialModuleScreenSetAsRoot" }) submodule.GetMethod(method, Any).Invoke(instance, null);
         submodule.GetMethod("OnApplicationTick", Any).Invoke(instance, new object[] { 0.1f });
+        Assembly core = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "XorberaxCoopCompat.Core");
+        if (!otherVersion)
+        {
+            Ok(core == null, "the rest of the module is not loaded");
+            Ok(!Harmony.GetAllPatchedMethods().Any(m => m.DeclaringType.Assembly == mod), "the mod is left as it is");
+            return failed;
+        }
         Ok(Harmony.GetAllPatchedMethods().Count(m => m.DeclaringType.Assembly == mod) > 50, "the module starts");
         Ok((int)settings.GetType().GetProperty("MaxBankBalance").GetValue(settings) == 100000000, "settings can be read");
 
-        Type patches = submodule.Assembly.GetType("XorberaxCoopCompat.Patches");
+        Type patches = core.GetType("XorberaxCoopCompat.Patches");
         bool Runs(string patch, params object[] a) => (bool)patches.GetMethod(patch, Any).Invoke(null, a);
         Ok(Runs("NotInCoop") != otherVersion && Runs("BankDeposit", 100, null) != otherVersion && Runs("BankWithdraw", 100, null) != otherVersion && Runs("BankOpen", null, false) != otherVersion
             && Runs("BankLoan", 100, null) != otherVersion && Runs("BankRepay", new object[] { null }) != otherVersion && Runs("BankClose", new object[] { null }) != otherVersion,

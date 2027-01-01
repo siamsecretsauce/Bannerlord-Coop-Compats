@@ -4,7 +4,7 @@ Makes [Bellum Civile](https://www.nexusmods.com/mountandblade2bannerlord/mods/10
 
 | | Version |
 |---|---|
-| This module | 1.18.0 |
+| This module | 1.18.1 |
 | Bellum Civile | 1.5.10 only |
 | Bannerlord | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
@@ -86,7 +86,7 @@ To protect the world, the server refuses to open it when Bellum can't start. The
 
 ## Build and test
 
-`build.ps1` builds the module on Windows from your own game and Coop files. It needs the .NET SDK and downloads nothing. `run-tests.ps1` runs the tests with your own copies of the mods, and needs the .NET 10 SDK. Both scripts have an example at the top. They were written on Linux and haven't been run on Windows yet.
+`build.ps1` builds the module on Windows from your own game and Coop files. It needs the .NET SDK and downloads nothing. The game loads the small DLL from `src/Loader`, which then loads the rest. `run-tests.ps1` runs the tests with your own copies of the mods, and needs the .NET 10 SDK. Both scripts have an example at the top. They were written on Linux and haven't been run on Windows yet.
 
 This folder contains no files from the game, Bannerlord Coop, Harmony, Mod Configuration Menu or Bellum Civile.
 

@@ -34,7 +34,9 @@ function Build([string]$source, [string]$output, [string[]]$references) {
     & dotnet $csc $arguments
     if ($LASTEXITCODE -ne 0) { throw "The build of $source failed." }
 }
-$main = Join-Path $client "$name.dll"
+# The loader is what the game reads first, so it may only use the game's own DLLs.
+Build 'Loader' (Join-Path $client "$name.dll") ($framework + $game)
+$main = Join-Path $client "$name.Core.dll"
 Build 'BellumCivileCoopCompat' $main ($framework + $game + $harmony)
 Build 'BellumCivileCoopCompat.Net' (Join-Path $client "$name.Net.dll") ($framework + $game + $coop + $main)
 

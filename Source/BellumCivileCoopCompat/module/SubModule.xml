@@ -2,7 +2,7 @@
 <Module>
     <Name value="Bellum Civile Coop Compat (Community Edition)"/>
     <Id value="BellumCivile.CoopCompat.Community"/>
-    <Version value="v1.18.0"/>
+    <Version value="v1.18.1"/>
     <ModuleType value="Community"/>
     <Official value="false"/>
     <DefaultModule value="false"/>
@@ -29,7 +29,7 @@
         <SubModule>
             <Name value="Bellum Civile Coop Compat (Community Edition)"/>
             <DLLName value="BellumCivile.CoopCompat.Community.dll"/>
-            <SubModuleClassType value="BellumCivileCoopCompat.SubModule"/>
+            <SubModuleClassType value="BellumCivileCoopCompat.Loader"/>
             <Tags/>
         </SubModule>
     </SubModules>

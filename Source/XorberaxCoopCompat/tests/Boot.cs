@@ -17,7 +17,7 @@ static class Boot
         {
             // Two extra runs: without Coop, and with a Coop that has none of the types this module needs.
             if (args.Length > 0 && coop.Contains(name.Name)) return null;
-            if (name.Name == Path.GetFileNameWithoutExtension(module)) return context.LoadFromAssemblyPath(module);
+            if (name.Name.StartsWith("XorberaxCoopCompat") && name.Name != "XorberaxCoopCompat.Tests") return context.LoadFromAssemblyPath(Path.Combine(Path.GetDirectoryName(module), name.Name + ".dll"));
             foreach (string folder in folders)
             {
                 string path = Path.Combine(folder, name.Name + ".dll");

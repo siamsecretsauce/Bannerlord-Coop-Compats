@@ -235,12 +235,12 @@ static class Tests
         Ok(true, "all " + Rules.Names.Count() + " setting names and defaults compared with the real mod's");
 
         On(Pc);
-        typeof(SubModule).GetMethod("InstallPlayerSide", Any).Invoke(null, null);
+        typeof(Entry).GetMethod("InstallPlayerSide", Any).Invoke(null, null);
         int patched = Harmony.GetAllPatchedMethods().Count(m => m.DeclaringType.Assembly == _mod && Harmony.GetPatchInfo(m).Owners.Contains("coop.xorberaxcoopcompat"));
-        var missing = (List<string>)World.Get(typeof(SubModule).Assembly.GetType("XorberaxCoopCompat.Patches"), "Missing");
+        var missing = (List<string>)World.Get(typeof(Entry).Assembly.GetType("XorberaxCoopCompat.Patches"), "Missing");
         Ok(missing.Count == 0, "every member of the real Xorberax's Legacy was found " + string.Join(", ", missing));
         Ok(patched > 50, patched + " of its methods and settings are patched");
-        Ok(typeof(SubModule).Assembly.GetTypes().Length > 0, "all types of the module load");
+        Ok(typeof(SubModule).Assembly.GetTypes().Length > 0 && typeof(Entry).Assembly.GetTypes().Length > 0, "all types of the module load");
 
         foreach (var (hero, id) in new[] { (_anna, "a"), (_bert, "b") })
         {

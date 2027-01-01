@@ -10,10 +10,10 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 | Patch | What it fixes | Install on | Tested in game? |
 |---|---|---|---|
 | **Coop Banner Colour Fix** 1.1.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopBannerColourFix.zip) · [Source](Source/CoopBannerColourFix) | Banners made with [Banner Editor](https://www.nexusmods.com/mountandblade2bannerlord/mods/4944) are lost or lose their colours after a relog or restart | Server **and** every player | Yes, confirmed by testers |
-| **Xorberax Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/XorberaxCoopCompat.zip) · [Source](Source/XorberaxCoopCompat) | Xorberax's Legacy: duplicated money and wiped accounts in the banks, plus scholars, troop training and honest work | Server **and** every player | Not yet |
+| **Xorberax Coop Compat** 1.0.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/XorberaxCoopCompat.zip) · [Source](Source/XorberaxCoopCompat) | Xorberax's Legacy: duplicated money and wiped accounts in the banks, plus scholars, troop training and honest work | Server **and** every player | Not yet |
 | **Heal on Kill Fix** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/HealOnKillFix.zip) · [Source](Source/HealOnKillFix) | Heal on Kill: healing by a percentage of damage does nothing. Also fixes it in single player | Only players who want it | Not yet |
 | **Coop Server Mod Runner** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopServerModRunner.zip) · [Source](Source/ServerModRunner) | Auto Resolve Rebalanced and Cultural Integration do nothing on a dedicated server | Server only | Not yet |
-| **Bellum Civile Coop Compat** 1.18.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/BellumCivileCoopCompat.zip) · [Source](Source/BellumCivileCoopCompat) | Bellum Civile 1.5.10: every PC ran its own politics. Now the server runs them for everyone. Port of [PlueRyvius's patch](https://github.com/PlueRyvius/ModderLords), no ModderLords needed. [Read this first](Source/BellumCivileCoopCompat/README.md): there is no clean way to remove it from a world later | Server **and** every player | Not yet |
+| **Bellum Civile Coop Compat** 1.18.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/BellumCivileCoopCompat.zip) · [Source](Source/BellumCivileCoopCompat) | Bellum Civile 1.5.10: every PC ran its own politics. Now the server runs them for everyone. Port of [PlueRyvius's patch](https://github.com/PlueRyvius/ModderLords), no ModderLords needed. [Read this first](Source/BellumCivileCoopCompat/README.md): there is no clean way to remove it from a world later | Server **and** every player | Not yet |
 
 All five pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
 change their files.
@@ -32,6 +32,9 @@ If a patch goes on the server and every player, they all need the same version o
 
 **Updating the banner fix from 1.0.0 or 1.1.0?** Delete the old folder on the server and every PC first. It was called
 `CoopBannerColourFix` or `DedicatedServer.CoopBannerColourFix`. Don't run both versions.
+
+**Error at the start with Xorberax Coop Compat 1.0.0 or Bellum Civile Coop Compat 1.18.0?** Those versions don't load. Replace
+the whole folder with the new version, on the server and on every PC.
 
 **Got Heal on Kill Fix from this page before?** Its folder was called `HealOnKillFix` then. Delete that one first.
 

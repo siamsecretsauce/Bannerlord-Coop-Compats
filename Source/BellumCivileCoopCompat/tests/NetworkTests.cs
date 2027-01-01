@@ -33,7 +33,7 @@ static class Two
     {
         Setup.Modules();
         var module = ServerTests.Boot_();
-        Tests.Call(module, "Setup");
+        Tests.Call(Tests.Mod("SubModule"), "Setup");
         World.Create();
         new Harmony("tests").Patch(AccessTools.Method(typeof(InformationManager), "DisplayMessage"), prefix: new HarmonyMethod(typeof(Two), nameof(Listen)) { priority = int.MaxValue });
 
