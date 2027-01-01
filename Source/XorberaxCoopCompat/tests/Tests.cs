@@ -152,6 +152,7 @@ static class Tests
             Part("Heirs, death and retirement", Heirs);
             Part("Scholars", ScholarWays);
             Part("Training", TrainingWays);
+            Part("Scholars past midnight", LateScholars);
             Part("Honest work", WorkWays);
             Part("Outside of co-op", SinglePlayer);
             Part("Missing parts", MissingParts);
@@ -772,6 +773,50 @@ static class Tests
         for (int i = 0; i < 13; i++) NextHour();
         Ok(Learned.Count == 0 && Side.Ledger.Activities.Count == 0, "leaving the town ends it without experience");
         Place(_anna, _danustica);
+        Refresh();
+    }
+
+    /// <summary>In co-op time goes on while a menu is open.</summary>
+    static void LateScholars()
+    {
+        Place(_anna, _danustica); Refresh();
+        Offer today, next;
+        while (true)
+        {
+            today = Offer.At(Side.Rules, _danustica.StringId, Clock.Today);
+            next = Offer.At(Side.Rules, _danustica.StringId, Clock.Today + 1);
+            if (today != null && next != null && today.Cost > 0 && next.Code != today.Code) break;
+            NextDay();
+        }
+        On(Pc); Menu = "scholar"; Turn();
+        object info = Mod(_scholars, "GetCurrentLectureInfoAtSettlement", _danustica);
+        int gold = _anna.Gold;
+        NextDay();
+        Mod(_scholars, "AttendLecture", info, new[] { _anna });
+        Turn(1);
+        Ok(_anna.Gold == gold, "a lecture confirmed after midnight is never paid as another one");
+        On(Pc); Client.Tick();
+        foreach (var x in Side.Ledger.Activities.ToList()) Side.Ledger.Activities.Remove(x);
+
+        Side.Rules.ReadJson("{\"ScholarAppearanceProbability\": 0.25}");
+        Menu = "town";
+        while (Offer.At(Side.Rules, _danustica.StringId, Clock.Today) == null || Offer.At(Side.Rules, _danustica.StringId, Clock.Today + 1) != null) NextDay();
+        Refresh(); On(Pc);
+        Ok(Mod(_scholars, "GetCurrentLectureInfoAtSettlement", _danustica) != null, "a scholar is in town");
+        Menu = "scholar";
+        NextDay(); On(Pc);
+        Type main = _mod.GetType("XorberaxLegacy.Main");
+        object running = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(main);
+        var queue = (IList)main.GetField("ActionsToExecuteNextTick", Any).GetValue(null);
+        queue.Clear();
+        Mod(_scholars, "AttendLectureAll");
+        Exception problem = null;
+        try { main.GetMethod("OnApplicationTick", Any).Invoke(running, new object[] { 0.1f }); } catch (TargetInvocationException e) { problem = e.InnerException; }
+        Ok(problem == null, "the mod's menu doesn't fail when the scholar left at midnight " + problem);
+        queue.Clear();
+        Side.Rules.ReadJson("{\"ScholarAppearanceProbability\": 1.0}");
+        foreach (var x in Side.Ledger.Activities.ToList()) Side.Ledger.Activities.Remove(x);
+        Menu = "town";
         Refresh();
     }
 

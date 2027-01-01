@@ -3,7 +3,12 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using TaleWorlds.CampaignSystem;
 
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyProduct("Xorberax Coop Compat")]
+[assembly: AssemblyCompany("siamsecretsauce")]
+[assembly: AssemblyDescription("Mount & Blade II: Bannerlord module. Source: github.com/siamsecretsauce/Bannerlord-Coop-Compats")]
+[assembly: AssemblyCopyright("GPL-3.0")]
 [assembly: AssemblyTitle("Xorberax Coop Compat")]
 [assembly: InternalsVisibleTo("XorberaxCoopCompat.Tests")]
 

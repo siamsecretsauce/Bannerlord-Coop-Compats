@@ -10,7 +10,12 @@ using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyProduct("Xorberax Coop Compat")]
+[assembly: AssemblyCompany("siamsecretsauce")]
+[assembly: AssemblyDescription("Mount & Blade II: Bannerlord module. Source: github.com/siamsecretsauce/Bannerlord-Coop-Compats")]
+[assembly: AssemblyCopyright("GPL-3.0")]
 [assembly: AssemblyTitle("Xorberax Coop Compat")]
 [assembly: InternalsVisibleTo("XorberaxCoopCompat.Core")]
 [assembly: InternalsVisibleTo("XorberaxCoopCompat.Tests")]
@@ -55,7 +60,10 @@ namespace XorberaxCoopCompat
             base.OnGameStart(game, gameStarterObject);
             _told = false;
             var starter = gameStarterObject as CampaignGameStarter;
-            if (starter != null && Ready()) _start(starter);
+            if (starter == null) return;
+            if (Ready()) _start(starter);
+            // The game drops the saved data of a behaviour that isn't there, at the next save. So if the rest can't start, the accounts are still kept.
+            if (OnServerFolder && !starter.CampaignBehaviors.Any(b => b.StringId == KeepLedger.SaveId)) starter.AddBehavior(new KeepLedger());
         }
 
         protected override void OnApplicationTick(float dt)
@@ -124,5 +132,17 @@ namespace XorberaxCoopCompat
         }
 
         internal static readonly bool OnServerFolder = string.Equals(Path.GetFileName(Log.BinFolder()), "Win64_Shipping_Server", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Hands the saved ledger back unread. Only used on a server where the rest could not start.</summary>
+    internal sealed class KeepLedger : CampaignBehaviorBase
+    {
+        internal const string SaveId = "XorberaxCoopCompat.LedgerBehavior"; // the same as LedgerBehavior's
+
+        private string _saved;
+
+        public KeepLedger() : base(SaveId) { }
+        public override void RegisterEvents() { }
+        public override void SyncData(IDataStore dataStore) { if (_saved == null) _saved = ""; dataStore.SyncData("ledger", ref _saved); }
     }
 }

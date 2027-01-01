@@ -30,7 +30,13 @@ namespace XorberaxCoopCompat
                     {
                         _started = true;
                         string file = Path.Combine(ModuleFolder(), "XorberaxCoopCompat.log");
-                        File.WriteAllText(file, "");
+                        try { File.WriteAllText(file, ""); }
+                        catch (Exception)
+                        {
+                            // The module's folder can't be written to.
+                            file = Path.Combine(Path.GetTempPath(), "XorberaxCoopCompat.log");
+                            File.WriteAllText(file, "");
+                        }
                         _file = file;
                     }
                     if (_file != null) File.AppendAllText(_file, DateTime.Now.ToString("HH:mm:ss ") + text + Environment.NewLine);

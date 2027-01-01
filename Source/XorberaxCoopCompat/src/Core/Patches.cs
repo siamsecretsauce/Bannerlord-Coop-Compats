@@ -241,13 +241,25 @@ namespace XorberaxCoopCompat
             return Blocked(Scholars) != null || Client.HadLecture(town) ? null : Offer.At(Client.Rules, town.StringId, Clock.Today);
         }
 
+        // What the scholar's menu shows stays the same until the player leaves it, whatever happens to the day or the connection meanwhile.
+        private static Offer _shown;
+        private static string _shownTown;
+
+        private static Offer ShownAt(Settlement town)
+        {
+            if (_shown != null && _shownTown == town.StringId && Client.InScholarMenu) return _shown;
+            _shown = OfferAt(town);
+            _shownTown = town.StringId;
+            return _shown;
+        }
+
         public static bool LectureAt(Settlement __0, ref object __result)
         {
             if (!InCoop) return true;
             __result = null;
             try
             {
-                Offer offer = OfferAt(__0);
+                Offer offer = ShownAt(__0);
                 if (offer != null) __result = Xorberax.NewLectureInfo(offer, Skills.All.First(s => s.StringId == offer.Skill));
             }
             catch (Exception e) { Log.Once("lecture", "lectures can't be shown: " + e); }
@@ -260,7 +272,7 @@ namespace XorberaxCoopCompat
             try
             {
                 Settlement town = Settlement.CurrentSettlement;
-                Offer offer = OfferAt(town);
+                Offer offer = ShownAt(town);
                 if (offer == null) { Tell("There is no lecture here now.", true); return false; }
                 List<string> people = __1.Where(h => h != null).Select(h => h.StringId).ToList();
                 return Ask(Scholars, Net.Ask.Lecture, town, 0, offer.Code, people, new KeyValuePair<Offer, List<string>>(offer, people));
