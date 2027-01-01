@@ -1,0 +1,3 @@
+Put BellumCivileSettings_v1.json from a player's PC in this folder on the server. You find it in
+Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\BellumCivile
+Restart the server after a change. This folder does nothing on players' PCs.

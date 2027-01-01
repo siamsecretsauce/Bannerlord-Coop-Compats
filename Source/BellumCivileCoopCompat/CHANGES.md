@@ -1,0 +1,31 @@
+# Changes in the Community Edition
+
+Base: Bellum Civile Coop Compat 1.17.2 by PlueRyvius (folder `coop-compat` of https://github.com/PlueRyvius/ModderLords), made for Bellum Civile 1.5.9.
+
+## 1.18.0, for Bellum Civile 1.5.10
+
+**Runs without ModderLords**
+- New `ServerHost.cs`: on a dedicated server, which skips Bellum's code, this module loads the installed Bellum DLL and passes the game's calls to it. It does nothing if the server already runs Bellum.
+- New `ServerSettings.cs`: reads Bellum's settings file on the server, where Mod Configuration Menu doesn't run.
+- New `VoteDeadline.cs`: a treaty vote the player ruler lets run out is decided by the realm's council, and players are told what became of a treaty. Before, only ModderLords did this.
+- The network part is loaded before a session can start.
+
+**Fixed for Bellum 1.5.10**
+- `Bribes.cs`: houses can now be won for or from a rebel faction by persuasion. That happened on the player's PC only. The server now makes the deal. It also pays gold only when Bellum says the deal is made. Before, the gold would have been gone when Bellum refused.
+- `PlayerActions.cs`: the four arguments of that persuasion were hidden, which left the conversation stuck.
+- `Regencies.cs`: after a player's death, the choice of an heir would have done nothing in some cases.
+- New `CoopLimits.cs`: rewards offered after a civil war are kept apart for each player.
+
+**Off in co-op**
+- `CoopLimits.cs` turns off Dynastic Continuity: stepping aside for an heir, and continuing as another branch of the dynasty. Both change who the player is, and in co-op only the server can do that.
+- Persuading a house to change its court faction stays hidden.
+
+**Safety**
+- New `Installed.cs`: warns in the log and in the game when another Bellum version is installed, and stays off next to the original module.
+- The server doesn't start a Bellum version other than 1.5.10, and doesn't open a world that had Bellum when Bellum can't start.
+- New `LogFile.cs`: everything is also written to `BellumCoopCompat.log` in the module's folder.
+
+**Names**
+- Module id `BellumCivile.CoopCompat.Community`, DLLs `BellumCivile.CoopCompat.Community.dll` and `.Net.dll`. Namespaces and network message names are unchanged.
+
+Files changed by this edition say so in their first line. All others are as PlueRyvius wrote them.
