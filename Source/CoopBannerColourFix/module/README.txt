@@ -2,8 +2,8 @@ Coop Banner Colour Fix v1.1.1
 For Bannerlord 1.5.7 and Bannerlord Coop 0.1.9. Made for use with Banner Editor (Nexus 4944).
 
 This is a separate, unofficial module. It contains nothing from Banner Editor or Coop and does not change
-their files. Version 1.0.0 was used on one dedicated server with several players. The kingdom part, new in
-1.1.0, has passed automated tests but has not been tried in game yet. Keep a copy of your server's save before
+their files. Testers used it on a dedicated server with several players and confirmed
+that version 1.1 works. Keep a copy of your server's save before
 you first use it.
 
 NEW IN 1.1.1

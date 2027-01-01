@@ -9,7 +9,7 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 
 | Patch | What it fixes | Install on | Tested in game? |
 |---|---|---|---|
-| **Coop Banner Colour Fix** 1.1.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopBannerColourFix.zip) · [Source](Source/CoopBannerColourFix) | Banners made with [Banner Editor](https://www.nexusmods.com/mountandblade2bannerlord/mods/4944) are lost or lose their colours after a relog or restart | Server **and** every player | 1.0.0 yes. The player kingdom fix added in 1.1.0 isn't confirmed yet |
+| **Coop Banner Colour Fix** 1.1.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopBannerColourFix.zip) · [Source](Source/CoopBannerColourFix) | Banners made with [Banner Editor](https://www.nexusmods.com/mountandblade2bannerlord/mods/4944) are lost or lose their colours after a relog or restart | Server **and** every player | Yes, confirmed by testers |
 | **Xorberax Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/XorberaxCoopCompat.zip) · [Source](Source/XorberaxCoopCompat) | Xorberax's Legacy: duplicated money and wiped accounts in the banks, plus scholars, troop training and honest work | Server **and** every player | Not yet |
 | **Heal on Kill Fix** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/HealOnKillFix.zip) · [Source](Source/HealOnKillFix) | Heal on Kill: healing by a percentage of damage does nothing. Also fixes it in single player | Only players who want it | Not yet |
 | **Coop Server Mod Runner** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopServerModRunner.zip) · [Source](Source/ServerModRunner) | Auto Resolve Rebalanced and Cultural Integration do nothing on a dedicated server | Server only | Not yet |
@@ -34,6 +34,17 @@ If a patch goes on the server and every player, they all need the same version o
 `CoopBannerColourFix` or `DedicatedServer.CoopBannerColourFix`. Don't run both versions.
 
 **Got Heal on Kill Fix from this page before?** Its folder was called `HealOnKillFix` then. Delete that one first.
+
+## Do I need a new world?
+
+No, all of them are made to be added to a world you already play. Back up the save first, and expect this:
+
+- **Coop Banner Colour Fix:** clan leaders, and rulers whose kingdom banner lost its colours, edit their banner once more.
+- **Xorberax Coop Compat:** bank accounts start empty. Accounts that were only on a player's PC can't be brought over.
+- **Heal on Kill Fix:** nothing changes in the save.
+- **Coop Server Mod Runner:** towns and castles that players already hold count as fully integrated.
+- **Bellum Civile Coop Compat:** titles, councils, factions and laws are made from the world as it is that day. Rebellions
+  can start soon, because Bellum's quiet period is only for new worlds. Going back means restoring the backup.
 
 ## Why do two of them start with `DedicatedServer.`?
 

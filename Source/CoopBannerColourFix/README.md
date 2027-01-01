@@ -91,7 +91,7 @@ whose kingdom banner already lost its colours has to edit it once more.
 **In game, version 1.0.0:** one dedicated server with several players. An edit showed up for the other players, and it
 survived a relog and a server restart. Testers then reported that player kingdoms didn't keep theirs.
 
-**In game, version 1.1.0 and later:** not confirmed yet.
+**In game, version 1.1:** testers confirmed that it works. 1.1.1 only changed the module's name.
 
 **Automated:** 85 checks, plus 2 for missing game or Coop parts. They run the game's clan, kingdom and banner code,
 Harmony, and Coop's message broker, `PlayerBannerHandler`, leader check, empty banner repair and
@@ -150,7 +150,7 @@ Add `nomethod` or `nocoop` at the end to run one of the two missing part checks.
 
 ## Credits and licence
 
-The code was written with Claude (Anthropic's AI model). Version 1.0.0 was tested in game on a player-run server.
+The code was written with Claude (Anthropic's AI model). It was tested in game on a player-run server.
 
 [GPL-3.0](LICENSE). Bannerlord Coop, Banner Editor and Mount & Blade II: Bannerlord belong to their own authors. Banner Editor is by
 BlocTheWorker. Get it from its Nexus page.
