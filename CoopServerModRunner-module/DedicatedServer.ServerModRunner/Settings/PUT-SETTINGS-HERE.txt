@@ -1,0 +1,1 @@
+Put AutoResolveRebalanced.json and CulturalIntegration_v1.json here if the server runs on another PC. See README.txt.

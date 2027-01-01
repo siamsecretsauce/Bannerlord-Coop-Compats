@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+    <Name value="Coop Server Mod Runner"/>
+    <Id value="DedicatedServer.ServerModRunner"/>
+    <Version value="v1.0.0"/>
+    <ModuleType value="Community"/>
+    <Official value="false"/>
+    <DefaultModule value="false"/>
+    <SingleplayerModule value="true"/>
+    <MultiplayerModule value="false"/>
+    <DependedModules/>
+    <DependedModuleMetadatas>
+        <DependedModuleMetadata id="Coop" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="AutoResolveRebalanced" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="CulturalIntegration" order="LoadBeforeThis" optional="true"/>
+    </DependedModuleMetadatas>
+    <SubModules>
+        <!-- No tags on purpose: a dedicated server skips code that is tagged DedicatedServerType none. -->
+        <SubModule>
+            <Name value="Coop Server Mod Runner"/>
+            <DLLName value="CoopServerModRunner.dll"/>
+            <SubModuleClassType value="CoopServerModRunner.SubModule"/>
+            <Tags/>
+        </SubModule>
+    </SubModules>
+    <Xmls/>
+</Module>
