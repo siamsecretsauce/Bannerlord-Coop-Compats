@@ -25,6 +25,7 @@ namespace BellumCivileCoopCompat
 
         private static readonly string Bin = Path.GetDirectoryName(typeof(Loader).Assembly.Location) ?? "";
         private static readonly string Module = Path.GetDirectoryName(Path.GetDirectoryName(Bin) ?? "") ?? "";
+        private static readonly string[] CoopFiles = { "Common", "GameInterface", "LiteNetLib", "protobuf-net", "protobuf-net.Core" };
         private static bool _resolving;
 
         private object _module;
@@ -42,7 +43,7 @@ namespace BellumCivileCoopCompat
                 if (!_resolving)
                 {
                     _resolving = true;
-                    AppDomain.CurrentDomain.AssemblyResolve += (sender, request) => new AssemblyName(request.Name).Name == "0Harmony" ? Harmony() : null;
+                    AppDomain.CurrentDomain.AssemblyResolve += (sender, request) => Find(new AssemblyName(request.Name).Name);
                 }
                 if (Harmony() == null) throw new FileNotFoundException("0Harmony.dll was not found. Harmony has to be installed and turned on.");
                 _module = Activator.CreateInstance(Assembly.LoadFrom(Path.Combine(Bin, Core + ".dll")).GetType("BellumCivileCoopCompat.SubModule", true));
@@ -118,6 +119,23 @@ namespace BellumCivileCoopCompat
                     if (File.Exists(file)) return Assembly.LoadFrom(file);
                 }
             return null;
+        }
+
+        // The network part needs a few of Coop's DLLs, and Coop may not have used them all yet: the one in memory, or else the one in
+        // the folder Coop was started from. Nothing else is answered.
+        private static Assembly Find(string name)
+        {
+            if (name == "0Harmony") return Harmony();
+            if (!CoopFiles.Contains(name)) return null;
+            string folder = null;
+            foreach (var loaded in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var other = loaded.GetName().Name;
+                if (other == name) return loaded;
+                if (other == "GameInterface" && !loaded.IsDynamic) folder = Path.GetDirectoryName(loaded.Location);
+            }
+            var file = string.IsNullOrEmpty(folder) ? null : Path.Combine(folder, name + ".dll");
+            return file != null && File.Exists(file) ? Assembly.LoadFrom(file) : null;
         }
 
         private static void Write(string text)

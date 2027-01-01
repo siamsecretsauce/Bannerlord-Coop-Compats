@@ -58,6 +58,13 @@ static class LoadingTests
             Ok(Loaded("0Harmony") != null, "Harmony is found in Coop's folder");
             Ok(core != null && !log.Contains("could not start"), "the rest is loaded and started");
             if (core != null) { problem = AllTypes(core); Ok(problem == null, "all its types can be read" + (problem == null ? "" : ": " + problem)); }
+            // Coop starts: only what it has used so far is in memory. The network part has to load all the same.
+            string network = Path.Combine(Folder("COOP_BIN"), "GameInterface.dll");
+            Assembly.LoadFrom(network);
+            problem = AllTypes(Assembly.LoadFrom(Path.Combine(bin, Name + ".Net.dll")));
+            Ok(problem == null, "the network part loads once Coop is there" + (problem == null ? "" : ": " + problem));
+            foreach (string name in new[] { "Common", "LiteNetLib" })
+                Ok(AppDomain.CurrentDomain.GetAssemblies().Count(a => a.GetName().Name == name) <= 1, "no second copy of " + name + " in memory");
         }
         else
         {

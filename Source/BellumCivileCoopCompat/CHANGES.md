@@ -5,6 +5,7 @@ Base: Bellum Civile Coop Compat 1.17.2 by PlueRyvius (folder `coop-compat` of ht
 ## 1.18.1
 
 - The module didn't load on a server: "Could not load file or assembly '0Harmony'". The game reads all types of a module before Harmony can be found there. The game now loads a small DLL that needs only the game (`src/Loader`), and that one loads the rest, now called `BellumCivile.CoopCompat.Community.Core.dll`.
+- The network part could switch itself off for a whole session when Coop hadn't loaded all of its DLLs yet. They are now found in Coop's folder.
 - `tests/loading` checks this in the game's own order.
 
 ## 1.18.0, for Bellum Civile 1.5.10

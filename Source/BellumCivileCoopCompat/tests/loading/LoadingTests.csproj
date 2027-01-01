@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Needs the environment variables MODULE, GAME_BIN and HARMONY_BIN. See README.md. -->
+  <!-- Needs the environment variables MODULE, GAME_BIN, COOP_BIN and HARMONY_BIN. See README.md. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
