@@ -13,8 +13,9 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 | **Xorberax Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/XorberaxCoopCompat.zip) · [Source](Source/XorberaxCoopCompat) | Xorberax's Legacy: duplicated money and wiped accounts in the banks, plus scholars, troop training and honest work | Server **and** every player | Not yet |
 | **Heal on Kill Fix** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/HealOnKillFix.zip) · [Source](Source/HealOnKillFix) | Heal on Kill: healing by a percentage of damage does nothing. Also fixes it in single player | Only players who want it | Not yet |
 | **Coop Server Mod Runner** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopServerModRunner.zip) · [Source](Source/ServerModRunner) | Auto Resolve Rebalanced and Cultural Integration do nothing on a dedicated server | Server only | Not yet |
+| **Bellum Civile Coop Compat** 1.18.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/BellumCivileCoopCompat.zip) · [Source](Source/BellumCivileCoopCompat) | Bellum Civile 1.5.10: every PC ran its own politics. Now the server runs them for everyone. Port of [PlueRyvius's patch](https://github.com/PlueRyvius/ModderLords), no ModderLords needed. [Read this first](Source/BellumCivileCoopCompat/README.md): there is no clean way to remove it from a world later | Server **and** every player | Not yet |
 
-All four pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
+All five pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
 change their files.
 
 ## Install
@@ -50,8 +51,15 @@ Open an issue with your game and Coop versions, what you did, and the patch's `.
 
 ## Credits and licence
 
-Unofficial, and written with Claude (Anthropic's AI model). Bannerlord Coop, the patched mods and Mount & Blade II:
+Unofficial, and written with Claude (Anthropic's AI model), except the Bellum Civile patch: that one is almost entirely by
+[PlueRyvius](https://github.com/PlueRyvius/ModderLords), and Claude ported it to Bellum 1.5.10. Bannerlord Coop, the patched mods and Mount & Blade II:
 Bannerlord belong to their own authors, so please get the mods from their own pages.
 
-[GPL-3.0](LICENSE): use it, change it and share it. If you share your own version, keep it under the same licence and
+**Everything except the Bellum Civile patch:** [GPL-3.0](LICENSE): use it, change it and share it. If you share your own version, keep it under the same licence and
 include the source.
+
+**Bellum Civile Coop Compat** (`Source/BellumCivileCoopCompat` and `Downloads/BellumCivileCoopCompat.zip`) is not GPL. It is
+based on PlueRyvius's work and keeps its licence, [PolyForm Noncommercial 1.0.0](Source/BellumCivileCoopCompat/LICENSE): use,
+change and share it for noncommercial purposes, and keep the licence and this notice with it.
+
+> Required Notice: Copyright PlueRyvius (https://github.com/PlueRyvius/ModderLords)

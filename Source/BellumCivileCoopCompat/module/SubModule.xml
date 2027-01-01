@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+    <Name value="Bellum Civile Coop Compat (Community Edition)"/>
+    <Id value="BellumCivile.CoopCompat.Community"/>
+    <Version value="v1.18.0"/>
+    <ModuleType value="Community"/>
+    <Official value="false"/>
+    <DefaultModule value="false"/>
+    <SingleplayerModule value="true"/>
+    <MultiplayerModule value="false"/>
+    <DependedModules>
+        <DependedModule Id="Bannerlord.Harmony"/>
+        <DependedModule Id="BellumCivile"/>
+        <DependedModule Id="Coop" Optional="true"/>
+    </DependedModules>
+    <DependedModuleMetadatas>
+        <DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis"/>
+        <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="Bannerlord.UIExtenderEx" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="Coop" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="BellumCivile" order="LoadBeforeThis" version="v1.5.10"/>
+        <DependedModuleMetadata id="BellumCivile.CoopCompat" incompatible="true"/>
+    </DependedModuleMetadatas>
+    <IncompatibleModules>
+        <Module Id="BellumCivile.CoopCompat"/>
+    </IncompatibleModules>
+    <SubModules>
+        <!-- No tags on purpose: a dedicated server skips code tagged DedicatedServerType none, and this has to run on both sides. -->
+        <SubModule>
+            <Name value="Bellum Civile Coop Compat (Community Edition)"/>
+            <DLLName value="BellumCivile.CoopCompat.Community.dll"/>
+            <SubModuleClassType value="BellumCivileCoopCompat.SubModule"/>
+            <Tags/>
+        </SubModule>
+    </SubModules>
+    <Xmls/>
+</Module>
