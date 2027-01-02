@@ -67,8 +67,8 @@ static class LoadingTests
             Ok(copies.Length == 1, "one copy of " + name + " in memory (" + copies.Length + ")");
         }
         Type command = Loaded("Common").GetType("Common.Messaging.ICommand", true);
-        Ok(new[] { "FmcRequest", "FmcReply" }.All(n => command.IsAssignableFrom(core.GetType("ForgeMasterCoopCompat.Net." + n, true))), "its messages are messages to Coop");
-        Ok(marked == 2, "Coop's search for messages finds both");
+        Ok(new[] { "FmcRequest", "FmcReply", "FmcSettings" }.All(n => command.IsAssignableFrom(core.GetType("ForgeMasterCoopCompat.Net." + n, true))), "its messages are messages to Coop");
+        Ok(marked == 3, "Coop's search for messages finds them all");
         // Translates every method to machine code, which fails if it uses anything that the game, Coop or this runtime doesn't have.
         int count = 0;
         string broken = null;

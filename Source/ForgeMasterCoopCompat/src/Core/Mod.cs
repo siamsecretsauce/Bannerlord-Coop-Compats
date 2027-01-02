@@ -18,6 +18,7 @@ namespace ForgeMasterCoopCompat
         private static PropertyInfo _open;
         private static FieldInfo _kind, _count, _batch, _reason, _melting;
         private static Func<bool> _free;
+        private static PropertyInfo _endlessPlayer, _endlessCompanions, _staminaCost, _freeBuild, _order, _smelt, _refine;
 
         internal static MethodInfo Craft, Smelt, Tick;
 
@@ -52,6 +53,13 @@ namespace ForgeMasterCoopCompat
                 MemberInfo free = Need((MemberInfo)config.GetProperty("FreeCrafting", Any) ?? config.GetField("FreeCrafting", Any), "Config.FreeCrafting");
                 var property = free as PropertyInfo;
                 _free = () => (bool)(property != null ? property.GetValue(null, null) : ((FieldInfo)free).GetValue(null));
+                _endlessPlayer = Setting(config, "InfiniteStaminaPlayer", typeof(bool));
+                _endlessCompanions = Setting(config, "InfiniteStaminaCompanions", typeof(bool));
+                _staminaCost = Setting(config, "EnergyCostMultiplier", typeof(float));
+                _freeBuild = Setting(config, "XpFreeBuildMultiplier", typeof(float));
+                _order = Setting(config, "XpOrderMultiplier", typeof(float));
+                _smelt = Setting(config, "XpSmeltMultiplier", typeof(float));
+                _refine = Setting(config, "XpRefineMultiplier", typeof(float));
                 return null;
             }
             catch (MissingMemberException e) { return e.Message; }
@@ -59,6 +67,13 @@ namespace ForgeMasterCoopCompat
 
         private static T Need<T>(T member, string name) where T : class { if (member == null) throw new MissingMemberException(name); return member; }
         private static Type Class(string name) { return Need(_mod.GetType("ForgeMaster." + name), name); }
+        private static PropertyInfo Setting(Type config, string name, Type type)
+        {
+            PropertyInfo property = Need(config.GetProperty(name, Any), "Config." + name);
+            if (property.PropertyType != type) throw new MissingMemberException("Config." + name);
+            return property;
+        }
+
         private static FieldInfo Field(Type type, string name) { return Need(type.GetField(name, Any), type.Name + "." + name); }
 
         private static MethodInfo Method(Type type, string name, Type returns, params Type[] takes)
@@ -92,6 +107,17 @@ namespace ForgeMasterCoopCompat
 
         internal static ItemModifier Quality(ItemObject item, Hero smith) { return (ItemModifier)_quality.Invoke(null, new object[] { item, smith }); }
         internal static int Experience(ItemObject item, int usual) { return (int)_xp.Invoke(null, new object[] { item, usual }); }
+
+        /// <summary>What the mod is set to on this PC.</summary>
+        internal static Net.FmcSettings Settings()
+        {
+            return new Net.FmcSettings
+            {
+                Protocol = Server.Protocol, EndlessPlayer = (bool)_endlessPlayer.GetValue(null, null), EndlessCompanions = (bool)_endlessCompanions.GetValue(null, null),
+                Cost = (float)_staminaCost.GetValue(null, null), FreeBuild = (float)_freeBuild.GetValue(null, null), Order = (float)_order.GetValue(null, null),
+                Smelt = (float)_smelt.GetValue(null, null), Refine = (float)_refine.GetValue(null, null)
+            };
+        }
 
         // ---- the Forge tab, when it is open
 

@@ -9,6 +9,7 @@ using ForgeMasterCoopCompat.Net;
 using HarmonyLib;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
+using TaleWorlds.CampaignSystem.GameState;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 
@@ -39,9 +40,13 @@ namespace ForgeMasterCoopCompat
         private static int _number, _waitingFor;
         private static double _since;
         private static string _what;
+        private static string _told;
 
         /// <summary>Real seconds. Replaced in tests.</summary>
         internal static Func<double> Seconds = () => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+
+        /// <summary>Replaced in tests.</summary>
+        internal static Func<bool> InSmithy = () => GameStateManager.Current != null && GameStateManager.Current.ActiveState is CraftingState;
 
         internal static bool Waiting { get { return _waitingFor != 0; } }
 
@@ -57,14 +62,27 @@ namespace ForgeMasterCoopCompat
                 _network = network;
                 _session = BitConverter.ToInt64(Guid.NewGuid().ToByteArray(), 0);
                 _number = _waitingFor = 0;
+                _told = null;
                 if (network != null) { Coop.RegisterMessages(); Listen(); }
             }
             if (network == null || Campaign.Current == null) return;
             if (!_tried) { _tried = true; Install(); }
+            if (_patched) TellSettings();
             if (_waitingFor == 0 || Seconds() - _since < Patience) return;
             _waitingFor = 0;
             Log.Line("no answer from the server for " + _what + ".");
             Stopped("The server didn't answer. It needs ForgeMaster Coop Compat too.");
+        }
+
+        /// <summary>Every time the smithy opens, and again when a setting changes in there.</summary>
+        private static void TellSettings()
+        {
+            if (!InSmithy()) { _told = null; return; }
+            FmcSettings now = Mod.Settings();
+            string text = now.Text();
+            if (_told == text) return;
+            _told = text;
+            _network.SendAll(now);
         }
 
         private static void Listen()

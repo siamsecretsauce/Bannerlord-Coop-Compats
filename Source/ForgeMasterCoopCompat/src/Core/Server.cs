@@ -22,7 +22,7 @@ namespace ForgeMasterCoopCompat
     internal sealed class Server
     {
         internal const int Protocol = 1;
-        private const int MostKinds = 20, MostOfOne = 1000, MostExperience = 5000;
+        private const int MostKinds = 20, MostOfOne = 1000, MostExperience = 50000;
 
         private sealed class Seen { internal long Session; internal int Number; }
 
@@ -33,10 +33,12 @@ namespace ForgeMasterCoopCompat
         internal static void Start()
         {
             Peers.Clear();
+            SmithRules.Clear();
             Coop.RegisterMessages();
             if (_running != null) return;
             var server = new Server();
             MessageBroker.Instance.Subscribe<FmcRequest>(server.Receive);
+            MessageBroker.Instance.Subscribe<FmcSettings>(server.Settings);
             _running = server;
             Log.Line("server ready: items from ForgeMaster's Forge tab are made here.");
         }
@@ -46,6 +48,13 @@ namespace ForgeMasterCoopCompat
             var peer = payload.Who as NetPeer;
             FmcRequest request = payload.What;
             if (peer != null && request != null && Coop.IsServer) Coop.OnGameThread(() => Handle(peer, request), "request");
+        }
+
+        private void Settings(MessagePayload<FmcSettings> payload)
+        {
+            var peer = payload.Who as NetPeer;
+            FmcSettings settings = payload.What;
+            if (peer != null && settings != null && settings.Protocol == Protocol && Coop.IsServer) Coop.OnGameThread(() => SmithRules.Learn(peer, settings), "settings");
         }
 
         private static void Handle(NetPeer peer, FmcRequest request)

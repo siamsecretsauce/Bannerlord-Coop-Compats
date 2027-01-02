@@ -6,7 +6,7 @@ to the one from character creation after a relog or a server restart, or keeps i
 
 | | |
 |---|---|
-| Version | 1.2.0 |
+| Version | 1.2.1 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Banner Editor | 1.1.1.0 |
@@ -17,7 +17,7 @@ does not change theirs.
 
 ## Cause
 
-There are three separate problems.
+There are four separate problems.
 
 **1. The edit never reaches the server.** Coop publishes `PlayerBannerChanged` from one place for player edits:
 `BannerEditorDonePatch`, a postfix on the game's `GauntletBannerEditorScreen.OnDone`. Banner Editor puts its own screen
@@ -44,7 +44,10 @@ This happens on the server when it loads its save, and on each client when it lo
   who were online see the right banner until they rejoin.
 - The game's own kingdoms have a banner object of their own, so they are not affected.
 
-Problems 2 and 3 and Coop's side of problem 1 were read from the game and Coop code. Banner Editor's side is inferred from its
+**4. A ruler's edit repaints the whole kingdom.** After a ruler's edit, `PlayerBannerHandler.UpdateKingdomBannerColors` runs
+`UpdateBannerColorsAccordingToKingdom` for every other clan in the kingdom and sends the results to everyone. 1.2.0 left that alone.
+
+Problems 2, 3 and 4 and Coop's side of problem 1 were read from the game and Coop code. Banner Editor's side is inferred from its
 public metadata (type names and Harmony attributes), because its method bodies can't be read. The in-game results
 fit it.
 
@@ -67,6 +70,8 @@ fit it.
   put back before Coop's `ClanKingdomBannerPatch` sends the banner. A banner that was edited in the kingdom stays as it is.
   With `KeepOwnColoursInKingdom = true` in the server's `Settings\CoopBannerColourFix.ini`, player clans aren't repainted in someone
   else's kingdom at all.
+  Since 1.2.1 a player clan is only painted while a world loads and when the clan changes kingdom, as the game does it. Any other
+  repaint comes from a ruler's edit: the clan keeps the banner it has, whether it shows its own colours or the kingdom's.
 
 Game and Coop members are looked up by name. If one is missing, the module logs one line and leaves that part alone.
 
@@ -105,10 +110,12 @@ survived a relog and a server restart. Testers then reported that player kingdom
 **In game, version 1.1:** testers confirmed that it works. 1.1.1 only changed the module's name. Later a tester who
 rules a kingdom in an existing world had no problems, also when other players changed their banners.
 
-**In game, version 1.1.1:** a player founded a kingdom and the banner kept its colours. A player who left a kingdom lost the banner's colours. That is what 1.2.0 fixes. 1.2.0 hasn't been tried
-in game yet.
+**In game, version 1.1.1:** a player who left a kingdom lost the banner's colours. That is what 1.2.0 fixes.
 
-**Automated:** 107 checks, plus 2 for missing game or Coop parts. They run the game's clan, kingdom and banner code,
+**In game, before 1.2.1:** a ruler edited the banner of a player kingdom, and everyone else's colours changed. That is what 1.2.1 fixes.
+Neither fix has been confirmed in game yet.
+
+**Automated:** 114 checks, plus 2 for missing game or Coop parts. They run the game's clan, kingdom and banner code,
 Harmony, and Coop's message broker, `PlayerBannerHandler`, leader check, empty banner repair and
 `ClanKingdomBannerPatch`. Of the 44 kingdom checks, 30 fail with 1.0.0. The network, player lookup, save file and map
 screen are stand-ins. Founding runs the game's kingdom setup and clan code, but not the whole `CreateKingdom` call, and
@@ -120,7 +127,9 @@ and causes 1 and 2 are still in the code. The module has not been run against it
 ## Known limits
 
 - Joining someone else's kingdom still repaints the clan's banner, as in the normal game. It can be edited again after that.
-- When a ruler edits their banner, Coop repaints the other clans in that kingdom (`UpdateKingdomBannerColors`).
+- When a ruler edits their banner, computer clans in that kingdom still get its two colours, as Coop does it.
+- A player clan that wears the kingdom's old colours keeps those when the ruler picks new ones, until its leader edits the banner. If it
+  joined before 1.2.0, it also keeps them when it leaves.
 - A ruler's own clan banner, shown again after losing the throne, gets one icon colour when the kingdom's banner is
   edited.
 - Editing a kingdom's banner doesn't change the kingdom's map and troop colours (`Kingdom.Color` and `Color2`).
@@ -137,6 +146,8 @@ If you'd rather fix this in Coop, these are the places:
 3. Give a founded kingdom a copy of the clan's banner (`kingdom.Banner = new Banner(clan.ClanOriginalBanner)`) and keep
    its layer colours across `SetKingdomInternal`, before `ClanKingdomBannerPatch` sends it. Existing saves need the
    copy as well, for example when they load.
+4. In `UpdateKingdomBannerColors`, skip the clans of joined players, or only repaint clans that still wear the kingdom's old
+   colours.
 
 ## Build
 

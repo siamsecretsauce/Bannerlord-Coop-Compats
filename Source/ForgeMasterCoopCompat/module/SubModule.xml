@@ -2,7 +2,7 @@
 <Module>
     <Name value="ForgeMaster Coop Compat"/>
     <Id value="ForgeMasterCoopCompat"/>
-    <Version value="v1.0.0"/>
+    <Version value="v1.2.0"/>
     <ModuleType value="Community"/>
     <Official value="false"/>
     <DefaultModule value="false"/>
