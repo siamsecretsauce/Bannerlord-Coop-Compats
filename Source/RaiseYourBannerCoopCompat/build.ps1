@@ -4,7 +4,7 @@ param([Parameter(Mandatory = $true)][string]$GameBin)
 $ErrorActionPreference = 'Stop'
 $net = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $name = 'RaiseYourBannerCoopCompat'
-$game = 'Core', 'Library', 'MountAndBlade', 'ObjectSystem', 'DotNet', 'Engine' | ForEach-Object { Join-Path $GameBin "TaleWorlds.$_.dll" }
+$game = 'Core', 'Library', 'MountAndBlade', 'ObjectSystem', 'DotNet', 'Engine', 'CampaignSystem' | ForEach-Object { Join-Path $GameBin "TaleWorlds.$_.dll" }
 $csc = Join-Path $net 'csc.exe'
 $standard = Join-Path $net 'netstandard.dll'
 foreach ($file in @($csc, $standard) + $game) { if (-not (Test-Path -LiteralPath $file)) { throw "Not found: $file" } }

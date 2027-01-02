@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
+using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 using TaleWorlds.ObjectSystem;
 
@@ -10,20 +12,26 @@ namespace RaiseYourBannerCoopCompat
     /// <summary>
     /// Stands in for Raise your Banner's battle code in a co-op battle. The PC that runs a soldier gives him his banner while he is being
     /// built. Coop reads his weapons right after that and sends them to the others, also to those who join later. So the copies come with
-    /// the banner, and nothing may be added to them here. Nobody is spawned.
+    /// the banner, and nothing may be added to them here.
+    /// With the mod's "Spawn Banner Bearers" the same PC adds a bearer instead, once the battle runs. He too gets the banner while he is being built.
     /// </summary>
     internal sealed class Banners : MissionLogic
     {
         private const EquipmentIndex BannerSlot = EquipmentIndex.ExtraWeaponSlot;
+        private const string ExtraId = "ryb_banner_bearer";
         private static readonly string[] Kinds = { "Infantry", "Archer", "Cavalry", "HorseArcher", "etc" };
 
         private readonly Dictionary<string, ItemObject> _items = new Dictionary<string, ItemObject>();
         private readonly HashSet<Agent> _bearers = new HashSet<Agent>();
         private readonly List<Agent> _raise = new List<Agent>();
+        private readonly List<KeyValuePair<Agent, Banner>> _waiting = new List<KeyValuePair<Agent, Banner>>();
         private Action<Agent, MissionWeapon> _arm;
         private Settings _settings;
-        private bool _siege, _looked;
-        private int _large, _small, _spears;
+        private bool _siege, _looked, _start, _running;
+        private CharacterObject _extra;
+        private Agent _for;
+        private Banner _forBanner;
+        private int _large, _small, _spears, _added, _noRoom;
 
         internal Banners(MissionBehavior core) { if (core != null) Use(core); }
 
@@ -35,6 +43,7 @@ namespace RaiseYourBannerCoopCompat
                 _arm = Mod.Armourer(core);
                 _settings = Mod.Read();
                 Log.Line("co-op battle, settings of this PC: " + _settings);
+                if (_settings.Extra) _extra = Extra();
             }
             catch (Exception e)
             {
@@ -65,12 +74,32 @@ namespace RaiseYourBannerCoopCompat
             catch (Exception e) { Trouble(e); }
         }
 
+        /// <summary>The mod's own troop for extra bearers, or null. Then soldiers carry the banners themselves.</summary>
+        private static CharacterObject Extra()
+        {
+            CharacterObject who = CharacterObject.Find(ExtraId);
+            if (who == null) Log.Once("extra", "the game doesn't know the troop " + ExtraId + ". Soldiers carry the banners themselves, nobody is added.");
+            else if (!Coop.Knows(who))
+            {
+                Log.Once("extra", "Coop doesn't know the troop " + ExtraId + ". Soldiers carry the banners themselves, nobody is added. Is Raise your Banner on for the server too?");
+                who = null;
+            }
+            return who;
+        }
+
         public override void OnAgentBuild(Agent man, Banner banner)
         {
             base.OnAgentBuild(man, banner);
-            try { if (_settings != null && man != null && man.IsHuman && Coop.InBattle) Give(man, banner, !Coop.BuildsCopy); }
+            try
+            {
+                if (_settings == null || man == null || !man.IsHuman || !Coop.InBattle) return;
+                if (_for != null && !Coop.BuildsCopy) ArmExtra(man);
+                else if (!IsExtra(man)) Give(man, banner, !Coop.BuildsCopy);
+            }
             catch (Exception e) { Trouble(e); }
         }
+
+        private static bool IsExtra(Agent man) { return man.Character != null && man.Character.StringId == ExtraId; }
 
         private void Give(Agent man, Banner banner, bool mine)
         {
@@ -85,20 +114,102 @@ namespace RaiseYourBannerCoopCompat
 
             int seed = man.Origin.UniqueSeed;
             string name = troop.StringId ?? "";
-            switch (Rules.Decide(_settings, _siege, man.Team.IsAttacker, troop.DefaultFormationGroup, troop.Level, seed, name))
+            Carries what = Rules.Decide(_settings, _siege, man.Team.IsAttacker, troop.DefaultFormationGroup, troop.Level, seed, name);
+            if ((what & Carries.Large) != 0)
             {
-                case Carries.Large: if (mine) GiveLarge(man, banner, seed, name); break;
-                case Carries.Small: GiveSmall(man, banner, seed, name, mine, soldier); break;
+                // Like the mod: no extra men when the battle comes near the number that the engine can take.
+                if (_extra == null || !Coop.CanJoin(man.Origin) || !Room())
+                {
+                    if (mine) GiveLarge(man, man, banner, false);
+                    return;
+                }
+                if (mine) _waiting.Add(new KeyValuePair<Agent, Banner>(man, banner));
+            }
+            if ((what & Carries.Small) != 0) GiveSmall(man, banner, seed, name, mine, soldier);
+        }
+
+        private bool Room() { return Mission.AllAgents.Count < DefaultBattleMissionAgentSpawnLogic.MaxNumberOfAgentsForMission * (_running ? 0.7f : 0.85f); }
+
+        /// <summary>
+        /// Adds a bearer next to a soldier of this PC. Coop takes him for one of this PC's soldiers and sends him to the others.
+        /// Not while another soldier is being built: Coop doesn't look if that one is a copy.
+        /// </summary>
+        private void Add(Agent man, Banner banner)
+        {
+            if (!man.IsActive() || man.Controller == AgentControllerType.None || man.Team == null) return;
+            if (Large(man, true) == null) return;
+            if (!Room()) { _noRoom++; return; }
+            IAgentOriginBase origin = Coop.Join(man.Origin, _extra);
+            Vec3 at = man.Position;
+            Vec2 facing = man.GetMovementDirection();
+            AgentBuildData like = new AgentBuildData(origin).BodyProperties(man.BodyPropertiesValue).IsFemale(man.IsFemale).Equipment(man.SpawnEquipment)
+                .Banner(banner).ClothingColor1(man.ClothingColor1).ClothingColor2(man.ClothingColor2).Team(man.Team).Formation(man.Formation)
+                .InitialPosition(at).InitialDirection(facing).NoHorses(_siege);
+            Agent bearer;
+            _for = man;
+            _forBanner = banner;
+            try { bearer = Mission.SpawnAgent(like); }
+            finally { _for = null; _forBanner = null; }
+            if (bearer == null) return;
+            _added++;
+            if (!_running && man.Formation != null && bearer.Formation == man.Formation) man.Formation.SwitchUnitLocations(man, bearer);
+            bearer.SetWatchState(Agent.WatchState.Alarmed);
+            KeepPeace(bearer);
+        }
+
+        private void ArmExtra(Agent bearer)
+        {
+            Agent man = _for;
+            Banner banner = _forBanner;
+            _for = null;
+            GiveLarge(bearer, man, banner, true);
+        }
+
+        /// <summary>The mod's "Spawned Banner Bearers Do Not Attack". Only the PC that runs him decides what he does.</summary>
+        private void KeepPeace(Agent bearer)
+        {
+            if (!_settings.Peaceful || bearer.Controller != AgentControllerType.AI || bearer.GetComponent<Peace>() != null) return;
+            bearer.AddComponent(new Peace(bearer));
+            bearer.SetHasOnAiInputSetCallback(true);
+        }
+
+        private sealed class Peace : AgentComponent
+        {
+            internal Peace(Agent bearer) : base(bearer) { }
+
+            public override void OnAIInputSet(ref Agent.EventControlFlag events, ref Agent.MovementControlFlag movement, ref Vec2 input)
+            {
+                movement &= ~Agent.MovementControlFlag.AttackMask;
             }
         }
 
-        private void GiveLarge(Agent man, Banner banner, int seed, string name)
+        // When a player leaves, another PC takes over what his PC ran.
+        protected override void OnAgentControllerChanged(Agent man, AgentControllerType before)
         {
-            int group = man.Character.DefaultFormationGroup;
-            List<ValueTuple<string, int>> choices = Mod.Choices(Mod.Culture(man, _settings.OfKingdom), Kinds[group < 0 || group > 4 ? 4 : group]);
+            base.OnAgentControllerChanged(man, before);
+            try { if (_for == null && _settings != null && man != null && man.IsHuman && man.Controller == AgentControllerType.AI && IsExtra(man)) KeepPeace(man); }
+            catch (Exception e) { Trouble(e); }
+        }
+
+        /// <summary>Arms a bearer with the banner that suits a soldier: himself, or the one he was added for.</summary>
+        private void GiveLarge(Agent bearer, Agent man, Banner banner, bool ofKingdom)
+        {
+            ItemObject item = Large(man, ofKingdom);
+            if (item == null) return;
+            _arm(bearer, new MissionWeapon(item, null, Mod.Cloth(man, banner)));
+            _large++;
+            _bearers.Add(bearer);
+            _raise.Add(bearer);
+        }
+
+        /// <summary>The large banner for a soldier of this culture and kind, or null if there is none that Coop knows.</summary>
+        private ItemObject Large(Agent man, bool ofKingdom)
+        {
+            int seed = man.Origin.UniqueSeed, group = man.Character.DefaultFormationGroup;
+            List<ValueTuple<string, int>> choices = Mod.Choices(Mod.Culture(man, ofKingdom), Kinds[group < 0 || group > 4 ? 4 : group]);
             int total = choices.Sum(c => Math.Max(0, c.Item2));
-            if (total <= 0) return;
-            int at = Rules.Pick(total, seed, name, "banner");
+            if (total <= 0) return null;
+            int at = Rules.Pick(total, seed, man.Character.StringId ?? "", "banner");
             ItemObject item = null;
             foreach (ValueTuple<string, int> choice in choices)
             {
@@ -107,11 +218,7 @@ namespace RaiseYourBannerCoopCompat
                 item = Item(choice.Item1);
                 break;
             }
-            if (item == null || item.ItemType != ItemObject.ItemTypeEnum.Banner) return;
-            _arm(man, new MissionWeapon(item, null, Mod.Cloth(man, banner)));
-            _large++;
-            _bearers.Add(man);
-            _raise.Add(man);
+            return item != null && item.ItemType == ItemObject.ItemTypeEnum.Banner ? item : null;
         }
 
         private void GiveSmall(Agent man, Banner banner, int seed, string name, bool mine, bool soldier)
@@ -160,6 +267,7 @@ namespace RaiseYourBannerCoopCompat
         public override void OnDeploymentFinished()
         {
             base.OnDeploymentFinished();
+            _start = true;
             _raise.Clear();
             _raise.AddRange(_bearers);
         }
@@ -167,6 +275,17 @@ namespace RaiseYourBannerCoopCompat
         public override void OnMissionTick(float dt)
         {
             base.OnMissionTick(dt);
+            if (_start && _waiting.Count > 0)
+            {
+                KeyValuePair<Agent, Banner>[] waiting = _waiting.ToArray();
+                _waiting.Clear();
+                foreach (KeyValuePair<Agent, Banner> next in waiting)
+                {
+                    try { Add(next.Key, next.Value); }
+                    catch (Exception e) { Trouble(e); }
+                }
+            }
+            _running |= _start;
             if (_raise.Count == 0) return;
             foreach (Agent man in _raise)
             {
@@ -191,7 +310,7 @@ namespace RaiseYourBannerCoopCompat
         protected override void OnEndMission()
         {
             base.OnEndMission();
-            if (_settings != null) Log.Line("battle over. Given by this PC: " + _large + " large and " + _small + " small banners. Spears shown with a banner here: " + _spears + ".");
+            if (_settings != null) Log.Line("battle over. Given by this PC: " + _large + " large banners (" + _added + " to extra bearers) and " + _small + " small ones" + (_noRoom == 0 ? "" : " (no room for " + _noRoom + " more)") + ". Spears shown with a banner here: " + _spears + ".");
         }
 
         private static void Trouble(Exception e)

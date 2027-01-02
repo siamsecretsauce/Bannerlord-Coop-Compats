@@ -1,11 +1,11 @@
 # Raise your Banner Coop Compat
 
-Makes the mod Raise your Banner work in Bannerlord Coop battles: every player sees the same soldiers with the same banners, and no
-extra soldiers appear.
+Makes the mod Raise your Banner work in Bannerlord Coop battles: every player sees the same bearers with the same banners, and nobody
+gets stuck. Both ways of the mod work: extra banner bearers, or soldiers who carry the banners themselves.
 
 | | |
 |---|---|
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Raise your Banner | 17.1.1 |
@@ -22,12 +22,12 @@ It passes its automated tests. It has not been played in a real session yet.
 In a Coop battle each soldier is run by one PC. The others show a copy. Raise your Banner doesn't know that. In the tests, with the real
 DLLs of both mods:
 
-- **RYB Mode on (default): every PC adds its own extra bearers**, also next to the copies. Coop passes most of them on, so with more players
+- **"Spawn Banner Bearers" on (default): every PC adds its own extra bearers**, also next to the copies. Coop passes most of them on, so with more players
   there are more of them. Coop notes their weapons before the mod gives them the banner. The copies then hold something else than
   the man himself, and Coop holds back every move of such a copy.
 - **Bearers added for reinforcements are known to one PC only.** The mod adds them while Coop builds a copy, and Coop doesn't look
   then. That PC's AI runs them. Coop drops their blows against other PCs' soldiers.
-- **RYB Mode off: each PC picks other men** and takes the weapons from copies too. Those copies can't make their moves either.
+- **"Spawn Banner Bearers" off: each PC picks other men** and takes the weapons from copies too. Those copies can't make their moves either.
 
 Extra bearers count as soldiers of their side when Coop checks whether a side is beaten, but not as casualties.
 
@@ -38,7 +38,11 @@ That probably explains soldiers who seem stuck or ignore orders. It is not prove
 - In a co-op battle it takes the mod's battle code out and stands in for it. It uses the mod's settings, banner lists and way to equip a bearer.
 - **The PC that runs a soldier gives him the banner while he is being built.** Coop reads his weapons right after that and sends them to
   the others, also to players who join later. So the copies arrive with the banner, and no messages of this module are needed.
-- **Nobody is added.** Soldiers become bearers, as with RYB Mode off. They keep their shield and get a sword and the banner.
+- **"Spawn Banner Bearers" on:** when the battle starts, and with every reinforcement, each PC adds bearers next to its own soldiers
+  only, never next to copies. Such a bearer has his banner before Coop looks at him. So Coop knows him, and the others get one copy of him.
+  He has his soldier's party, so he has its colours and leaves with it. His number is one that no soldier on the server has, so he is
+  never counted as one of the party's soldiers, neither dead nor alive.
+- **"Spawn Banner Bearers" off:** some soldiers become bearers. They keep their shield and get a sword and the banner.
 - **Who becomes one** is worked out from the number the server gave the soldier and his troop type. It doesn't depend on order or luck.
 - **Banners on spears** only change how a spear looks. Coop doesn't send looks, so every PC works them out by the same rule.
 - It patches nothing. Outside co-op battles it does nothing at all.
@@ -57,15 +61,20 @@ The module has none. The mod's own settings count, from Mod Options or `config.x
 - **Different settings don't break a battle.** Everybody still sees the same weapons and banners. Only spears can look different.
 - For the same rules everywhere, set the same values on every PC. Coop Settings Sync can do that for Mod Options. Each log shows the
   settings its PC used.
-- RYB Mode only decides whose banners are used, as in the mod: on, those of the kingdom; off, those of the soldier's own people.
+- **"Spawn Banner Bearers"** (`RYBMode` in `config.xml`) works as in the mod, also if the players choose differently: each player's own
+  party follows his own setting.
+- **"Spawned Banner Bearers Do Not Attack"** works too, also after another PC has taken over a bearer.
 
 ## Known limits
 
 - The ratios are chances. A small group can have no banner or more than its share.
-- "Spawned bearers don't attack" and "Banner Drop Percentage" do nothing in co-op. A fallen bearer drops the banner he holds, as the
-  game does it. Raise your Banner's "fallen banner" item is not used.
+- "Banner Drop Percentage" does nothing in co-op. A fallen bearer drops the banner he holds, as the game does it. Raise your Banner's
+  "fallen banner" item is not used.
+- Extra bearers count as soldiers when Coop checks whether a side is beaten. A side is beaten when they are dead or gone too.
+- When an extra bearer dies, the server's log says `Casualty for ... ryb_banner_bearer ... dropped`. That is right: he was nobody's soldier.
+- Near the largest number of soldiers that the game can take, soldiers carry the banners themselves, as in the mod.
 - No torches from Raise your Torch, and no bandits with torches. At night the normal banner ratios count.
-- Bearers have their banner already while you deploy. The game prefers such a man when it picks a formation's own banner bearer.
+- With "Spawn Banner Bearers" off, bearers have their banner already while you deploy. The game prefers such a man when it picks a formation's own banner bearer.
 - The mod's link to PocColor is used but not tested, and neither are settings from Mod Options. The tests read `config.xml`.
 
 ## Automated tests

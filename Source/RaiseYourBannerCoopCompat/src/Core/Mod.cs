@@ -15,7 +15,7 @@ namespace RaiseYourBannerCoopCompat
         {
             "Infantry", "Archer", "Cavalry", "HorseArcher", "Etc", "Infantry2", "Archer2", "Cavalry2", "HorseArcher2", "Etc2", "MinLevel", "MaxLevel"
         };
-        private static readonly string[] Switches = { "RYBMode", "UseSpearBannerAsWeapon", "AttackerInSiege", "DefenderInSiege" };
+        private static readonly string[] Switches = { "RYBMode", "SpawnedBearerNoAttack", "UseSpearBannerAsWeapon", "AttackerInSiege", "DefenderInSiege" };
 
         private static Type _settings;
         private static MethodInfo _arm;
@@ -94,7 +94,8 @@ namespace RaiseYourBannerCoopCompat
                 Small = new[] { number("Infantry2"), number("Archer2"), number("Cavalry2"), number("HorseArcher2"), number("Etc2") },
                 MinLevel = number("MinLevel"),
                 MaxLevel = number("MaxLevel"),
-                OfKingdom = on("RYBMode"),
+                Extra = on("RYBMode"),
+                Peaceful = on("SpawnedBearerNoAttack"),
                 OnSpears = on("UseSpearBannerAsWeapon"),
                 Attackers = on("AttackerInSiege"),
                 Defenders = on("DefenderInSiege")
