@@ -1,4 +1,4 @@
-Bellum Civile Coop Compat (Community Edition) 1.18.1
+Bellum Civile Coop Compat (Community Edition) 1.18.2
 For Bellum Civile 1.5.10, Bannerlord 1.5.7 and Bannerlord Coop 0.1.9.
 Unofficial port of Bellum Civile Coop Compat 1.17.2 by PlueRyvius (https://github.com/PlueRyvius/ModderLords).
 ModderLords is not needed.
@@ -33,8 +33,9 @@ OFF IN CO-OP
 - Bellum's own peace screen, betrothals of children, marshal campaigns, orders to armies, council tasks.
 
 REMOVE
-Go back to the save from before. The server refuses to open a world without Bellum once Bellum has run there, because
-the next save would lose all of Bellum's data. The log names the file to delete if you want that anyway.
+Go back to the save from before. If a save holds Bellum's data and Bellum can't start, the server doesn't open it, because
+the next save would lose that data. New worlds and worlds without Bellum always open. To go on without Bellum for good,
+turn this module off.
 
 More: README.md in the repository. Licence: PolyForm Noncommercial 1.0.0, see LICENSE.txt. Not for commercial use.
 Required Notice: Copyright PlueRyvius (https://github.com/PlueRyvius/ModderLords)

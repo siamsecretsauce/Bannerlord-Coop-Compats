@@ -42,6 +42,8 @@ namespace BellumCivileCoopCompat
     {
         internal const string HarmonyId = "modderlords.bellumcivile.coopcompat";
         private static bool _patched;
+        /// <summary>Set by the loader: does the save being opened hold Bellum's records?</summary>
+        public static Func<Game, bool> HasBellum;
         private static DateTime _nextTick;
 
         protected override void OnSubModuleLoad()
@@ -68,7 +70,7 @@ namespace BellumCivileCoopCompat
         {
             base.OnGameStart(game, gameStarterObject);
             if (!(game.GameType is Campaign)) return;
-            ServerHost.RefuseLoss();
+            ServerHost.RefuseLoss(HasBellum ?? (_ => false), game);
             Setup();
             ServerHost.GameStart(game, gameStarterObject);
             _warned = false;

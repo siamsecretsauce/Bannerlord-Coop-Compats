@@ -29,10 +29,18 @@ namespace BellumCivileCoopCompat
                 var type = bellum.GetType(Type_, true);
                 var kept = AccessTools.Field(bellum.GetType(Options, true), "_settings");
                 if (kept == null) throw new MissingFieldException(Options, "_settings");
-                if (FromMcm(type) != null) { SubModule.Log("Settings: Mod Configuration Menu runs on this server, so its settings are used."); return; }
-
-                var settings = Activator.CreateInstance(type);
+                var live = FromMcm(type);
+                var settings = live ?? Activator.CreateInstance(type);
                 var name = (string)type.GetProperty("Id").GetValue(settings, null) + ".json";
+                if (live != null)
+                {
+                    // The host's own file for this server wins over what Mod Configuration Menu has loaded here.
+                    var own = Path.Combine(Installed.OwnFolder, "Settings", name);
+                    SubModule.Log(File.Exists(own) ? "Settings: " + Fill(live, File.ReadAllText(own)) + " of Bellum's settings read from " + own + " (Mod Configuration Menu runs on this server too)."
+                        : "Settings: Mod Configuration Menu runs on this server, so its settings are used.");
+                    return;
+                }
+
                 var folder = (string)type.GetProperty("FolderName").GetValue(settings, null);
                 var file = new[]
                 {

@@ -73,8 +73,15 @@ static class LoadingTests
             object running = New(corelib.GetType("TaleWorlds.Core.Game", true));
             running.GetType().GetProperty("GameType", Any).GetSetMethod(true).Invoke(running, new[] { New(campaigns.GetType("TaleWorlds.CampaignSystem.Campaign", true)) });
             Ok(Start(type, submodule, running) == null, "a world that never had Bellum is opened");
-            File.WriteAllText(Path.Combine(own, "bellum-runs-on-this-server.txt"), "");
-            Ok(Start(type, submodule, running) is InvalidOperationException, "a world that had Bellum is not opened");
+            object campaign = running.GetType().GetProperty("GameType", Any).GetValue(running, null);
+            Type manages = campaigns.GetTypes().First(t => t.Name == "CampaignBehaviorManager"), stores = campaigns.GetTypes().First(t => t.Name == "CampaignBehaviorDataStore");
+            object manager = New(manages), store = Activator.CreateInstance(stores, true);
+            var saved = (System.Collections.IDictionary)stores.GetField("_behaviorDict", Any).GetValue(store);
+            campaign.GetType().GetField("_campaignBehaviorManager", Any).SetValue(campaign, manager);
+            manages.GetField("_campaignBehaviorDataStore", Any).SetValue(manager, store);
+            Ok(Start(type, submodule, running) == null, "a saved world without Bellum's records is opened");
+            foreach (string record in new[] { "FeudalTitleBehavior", "CivilWarResolutionBehavior" }) saved[record] = New(saved.GetType().GetGenericArguments()[1]);
+            Ok(Start(type, submodule, running) is InvalidOperationException, "a world with Bellum's records is not opened");
         }
         Console.WriteLine(_failed == 0 ? "loading: all passed" : "loading: " + _failed + " failed");
         return _failed;

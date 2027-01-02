@@ -79,25 +79,17 @@ namespace BellumCivileCoopCompat
             catch (Exception ex) { Stop(ex.GetBaseException().GetType().Name + ": " + ex.GetBaseException().Message); }
         }
 
-        private static string Marker => Path.Combine(Installed.OwnFolder, "bellum-runs-on-this-server.txt");
-
         /// <summary>
-        /// Bellum ran on this server before and can't now. The world would load without Bellum's part, and the next save would be
-        /// missing it for good. So the world isn't opened.
+        /// The save being opened holds Bellum's records and Bellum does not run: the next save would be missing them for good.
+        /// So the world isn't opened. A new campaign, or a world that never had Bellum, always opens.
         /// </summary>
-        public static void RefuseLoss()
+        public static void RefuseLoss(Func<Game, bool> hasBellum, Game game)
         {
-            if (!Installed.OnDedicatedServer || Problem == null || !File.Exists(Marker)) return;
-            var text = "The world was not opened, to protect it. Bellum Civile ran on this server before and does not now: " + Problem
-                + " Opening the world anyway would lose Bellum's titles, factions, councils and laws at the next save. Put that right, or, to go on without Bellum for good, delete " + Marker + ".";
+            if (!Installed.OnDedicatedServer || _bellum != null || Problem == null && Installed.Loaded(Installed.Bellum) || !hasBellum(game)) return;
+            var text = "The world was not opened, to protect it. It contains Bellum Civile's titles, factions, councils and laws, and Bellum can't run now: "
+                + (Problem ?? Installed.Warnings.FirstOrDefault()) + " The next save would lose them. Put that right. To go on without Bellum for good, turn this module off.";
             SubModule.Log("ERROR: " + text);
             throw new InvalidOperationException(text);
-        }
-
-        private static void Mark()
-        {
-            try { if (!File.Exists(Marker)) File.WriteAllText(Marker, "Made by Bellum Civile Coop Compat (Community Edition) when Bellum Civile joined a world on this server.\r\nWhile this file is here, the server does not open a world if Bellum can't start. Delete it only to go on without Bellum.\r\n"); }
-            catch (Exception ex) { SubModule.Log("Server: " + Marker + " could not be written: " + ex.Message); }
         }
 
         /// <summary>The game is starting: after every module before this one, so Bellum builds on the models they set.</summary>
@@ -110,7 +102,6 @@ namespace BellumCivileCoopCompat
                 Call("OnGameStart", game, starter);
                 if (starter is CampaignGameStarter campaign)
                 {
-                    Mark();
                     SubModule.Log("Server: Bellum Civile joined the campaign (" + Behaviours(campaign) + " behaviours, " + Patched() + " game methods changed).");
                 }
             }

@@ -8,8 +8,11 @@ using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 
-[assembly: AssemblyVersion("1.18.1.0")]
+[assembly: AssemblyVersion("1.18.2.0")]
 [assembly: AssemblyTitle("Bellum Civile Coop Compat (Community Edition)")]
+[assembly: AssemblyFileVersion("1.18.2.0")]
+[assembly: AssemblyProduct("Bellum Civile Coop Compat (Community Edition)")]
+[assembly: AssemblyDescription("Mount & Blade II: Bannerlord module. Source: github.com/siamsecretsauce/Bannerlord-Coop-Compats")]
 
 namespace BellumCivileCoopCompat
 {
@@ -34,6 +37,7 @@ namespace BellumCivileCoopCompat
         private Action<Game> _end;
         private Action<float> _tick;
         private string _problem;
+        private int _tickErrors;
 
         protected override void OnSubModuleLoad()
         {
@@ -46,7 +50,10 @@ namespace BellumCivileCoopCompat
                     AppDomain.CurrentDomain.AssemblyResolve += (sender, request) => Find(new AssemblyName(request.Name).Name);
                 }
                 if (Harmony() == null) throw new FileNotFoundException("0Harmony.dll was not found. Harmony has to be installed and turned on.");
-                _module = Activator.CreateInstance(Assembly.LoadFrom(Path.Combine(Bin, Core + ".dll")).GetType("BellumCivileCoopCompat.SubModule", true));
+                var core = Path.Combine(Bin, Core + ".dll");
+                if (!File.Exists(core)) throw new FileNotFoundException(core + " is missing. Copy the whole module folder again, and look whether your antivirus removed the file.");
+                _module = Activator.CreateInstance(Assembly.LoadFrom(core).GetType("BellumCivileCoopCompat.SubModule", true));
+                _module.GetType().GetField("HasBellum", BindingFlags.Public | BindingFlags.Static).SetValue(null, (Func<Game, bool>)HasBellum);
                 _menu = Method<Action>("OnBeforeInitialModuleScreenSetAsRoot");
                 _start = Method<Action<Game, IGameStarter>>("OnGameStart");
                 _end = Method<Action<Game>>("OnGameEnd");
@@ -73,14 +80,29 @@ namespace BellumCivileCoopCompat
         {
             base.OnGameStart(game, gameStarterObject);
             if (_module != null) { _start(game, gameStarterObject); return; }
-            // As ServerHost does: a world that had Bellum would lose Bellum's part at the next save.
-            var marker = Path.Combine(Module, "bellum-runs-on-this-server.txt");
-            if (!(game?.GameType is Campaign) || !File.Exists(marker)) return;
-            var text = "The world was not opened, to protect it. Bellum Civile ran on this server before and does not now: " + _problem
-                + " Opening the world anyway would lose Bellum's titles, factions, councils and laws at the next save. Put that right, or, to go on without Bellum for good, delete " + marker + ".";
+            if (!string.Equals(Path.GetFileName(Bin), "Win64_Shipping_Server", StringComparison.OrdinalIgnoreCase) || !HasBellum(game)) return;
+            var text = "The world was not opened, to protect it. It contains Bellum Civile's titles, factions, councils and laws, and Bellum can't run now: "
+                + _problem + " The next save would lose them. Put that right. To go on without Bellum for good, turn this module off.";
             Write("ERROR: " + text);
             throw new InvalidOperationException(text);
         }
+
+        /// <summary>The save being opened holds Bellum's records (never so for a new campaign). Read from the save itself, without Bellum.</summary>
+        public static bool HasBellum(Game game)
+        {
+            const BindingFlags own = Any | BindingFlags.DeclaredOnly;
+            try
+            {
+                if (!(game?.GameType is Campaign campaign)) return false;
+                var manager = Field(typeof(Campaign), "_campaignBehaviorManager", own).GetValue(campaign);
+                var store = manager == null ? null : Field(manager.GetType(), "_campaignBehaviorDataStore", own).GetValue(manager);
+                return store != null && Field(store.GetType(), "_behaviorDict", own).GetValue(store) is System.Collections.IDictionary saved
+                    && saved.Contains("FeudalTitleBehavior") && saved.Contains("CivilWarResolutionBehavior");
+            }
+            catch (Exception ex) { Write("The save could not be checked for Bellum's records: " + ex.Message); return false; }
+        }
+
+        private static FieldInfo Field(Type type, string name, BindingFlags flags) => type.GetField(name, flags) ?? throw new MissingFieldException(type.Name, name);
 
         public override void OnGameEnd(Game game)
         {
@@ -91,7 +113,9 @@ namespace BellumCivileCoopCompat
         protected override void OnApplicationTick(float dt)
         {
             base.OnApplicationTick(dt);
-            if (_module != null) _tick(dt);
+            if (_module == null || _tickErrors >= 20) return;
+            try { _tick(dt); }
+            catch (Exception ex) { if (++_tickErrors <= 3) Write("ERROR: " + ex); }
         }
 
         private T Method<T>(string name) where T : class
@@ -108,8 +132,6 @@ namespace BellumCivileCoopCompat
                 if (loaded.GetName().Name == "0Harmony") return loaded;
             var modules = Path.GetDirectoryName(Module);
             if (string.IsNullOrEmpty(modules) || !Directory.Exists(modules)) return null;
-            var near = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "0Harmony.dll");
-            if (File.Exists(near)) return Assembly.LoadFrom(near);
             var kind = Path.GetFileName(Bin);
             var folders = Directory.GetDirectories(modules);
             foreach (var id in new[] { "Coop", "Bannerlord.Harmony" })
@@ -118,7 +140,8 @@ namespace BellumCivileCoopCompat
                     var file = Path.Combine(folder, "bin", kind, "0Harmony.dll");
                     if (File.Exists(file)) return Assembly.LoadFrom(file);
                 }
-            return null;
+            var near = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "0Harmony.dll");
+            return File.Exists(near) ? Assembly.LoadFrom(near) : null;
         }
 
         // The network part needs a few of Coop's DLLs, and Coop may not have used them all yet: the one in memory, or else the one in

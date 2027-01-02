@@ -2,6 +2,14 @@
 
 Base: Bellum Civile Coop Compat 1.17.2 by PlueRyvius (folder `coop-compat` of https://github.com/PlueRyvius/ModderLords), made for Bellum Civile 1.5.9.
 
+## 1.18.2
+
+- **A server could refuse every world, new ones too.** 1.18.1 left a file behind once Bellum had run on a server. If Bellum couldn't start later, no world was opened any more, whether it had Bellum or not. The save itself is now checked for Bellum's data, and only such a world is refused. An old `bellum-runs-on-this-server.txt` is ignored and can be deleted.
+- A missing Core or Net DLL is an error in the log that names the file and mentions antivirus programs.
+- Coop's own copy of Harmony is used before one next to the server's program.
+- `BellumCivileSettings_v1.json` in the module's `Settings` folder now also counts when Mod Configuration Menu runs on the server.
+- An error in the module's regular work no longer reaches the game.
+
 ## 1.18.1
 
 - The module didn't load on a server: "Could not load file or assembly '0Harmony'". The game reads all types of a module before Harmony can be found there. The game now loads a small DLL that needs only the game (`src/Loader`), and that one loads the rest, now called `BellumCivile.CoopCompat.Community.Core.dll`.

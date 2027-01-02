@@ -36,11 +36,15 @@ static class ServerTests
         return module;
     }
 
+    /// <summary>What the save being opened holds.</summary>
+    static object Manager;
+
     public static CampaignGameStarter GameStart(object module)
     {
         World.Create();
         GameTexts.Initialize(new GameTextManager());
         World.Set(Game.Current, "GameType", World.Realm);
+        if (Manager != null) typeof(Campaign).GetField("_campaignBehaviorManager", Tests.Any).SetValue(World.Realm, Manager);
         var menus = World.New<GameMenuManager>();
         var starter = new CampaignGameStarter(menus, World.New<ConversationManager>());
         foreach (var model in new GameModel[] { new DefaultDiplomacyModel(), new DefaultSettlementLoyaltyModel(), new DefaultSettlementFoodModel(), new DefaultClanFinanceModel(), new DefaultClanPoliticsModel(),
@@ -142,7 +146,6 @@ static class ServerTests
         Tests.Check("Bellum's behaviours join the campaign", behaviours.Count == 81, behaviours.Count);
         foreach (var (model, mine) in new[] { ("DiplomacyModel", "CivilWarDiplomacyModel"), ("SettlementLoyaltyModel", "BellumFeudalSettlementLoyaltyModel"), ("SettlementFoodModel", "BellumCouncilSettlementFoodModel"), ("ClanFinanceModel", "BellumFeudalClanFinanceModel") })
             Tests.Check("the last " + model + " is Bellum's", starter.Models.Last(m => IsA(m, model)).GetType().Name == mine);
-        Tests.Check("the marker for this server is written", File.Exists(Path.Combine(Setup.Folder("BellumCivile.CoopCompat.Community"), "bellum-runs-on-this-server.txt")));
         log = Tests.Logged;
         var unbound = log.Where(l => l.Contains("not found") || l.Contains("not installed") || l.Contains("could not")).ToList();
         Tests.Check("this module's patches are in, with nothing missing", unbound.Count == 0 && log.Any(l => l.StartsWith("Crown accession")), string.Join(" | ", unbound));
@@ -194,11 +197,30 @@ static class ServerTests
     public static void LostBellum(string[] _)
     {
         Setup.Modules(bellum: "v1.5.11");
-        File.WriteAllText(Path.Combine(Setup.Folder("BellumCivile.CoopCompat.Community"), "bellum-runs-on-this-server.txt"), "");
         var module = Boot_();
-        string said = null;
-        try { GameStart(module); } catch (InvalidOperationException ex) { said = ex.Message; }
+        Tests.Check("a new campaign opens", Refusal(module, null) == null);
+        Tests.Check("a world without Bellum opens", Refusal(module, new[] { "SomeBehavior" }) == null);
+        string said = Refusal(module, new[] { "FeudalTitleBehavior", "CivilWarResolutionBehavior" });
         Tests.Check("a world that had Bellum is not opened without it", said != null && said.Contains("The world was not opened"), said);
+    }
+
+    /// <summary>Starts a game from a save with these behaviours' records (null: a new campaign). Returns why it was refused.</summary>
+    static string Refusal(object module, string[] records)
+    {
+        object manager = null;
+        if (records != null)
+        {
+            Type Of(string name) => typeof(Campaign).Assembly.GetType("TaleWorlds.CampaignSystem." + name, true);
+            var store = Activator.CreateInstance(Of("CampaignBehaviorDataStore"), true);
+            var saved = (System.Collections.IDictionary)World.Get(store, "_behaviorDict");
+            foreach (string record in records) saved[record] = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(saved.GetType().GetGenericArguments()[1]);
+            manager = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(Of("CampaignBehaviors.CampaignBehaviorManager"));
+            World.Set(manager, "_campaignBehaviorDataStore", store);
+        }
+        Manager = manager;
+        try { GameStart(module); return null; }
+        catch (InvalidOperationException ex) { return ex.Message; }
+        finally { Manager = null; }
     }
 
     public static void Twice(string[] _)
@@ -207,6 +229,7 @@ static class ServerTests
         var module = Boot_();
         Tests.Check("next to the original module this one does nothing", Setup.Bellum == null && Tests.Logged.Any(l => l.StartsWith("WARNING: Bellum Civile Coop Compat is turned on twice")), string.Join(" | ", Tests.Logged));
         GameStart(module);
+        Tests.Check("but a world with Bellum's records is not opened without it", (Refusal(module, new[] { "FeudalTitleBehavior", "CivilWarResolutionBehavior" }) ?? "").Contains("The world was not opened"));
         Tests.Check("no patches of this module", !Harmony.GetAllPatchedMethods().Any(m => Harmony.GetPatchInfo(m).Owners.Any(o => o.StartsWith("modderlords"))));
     }
 }

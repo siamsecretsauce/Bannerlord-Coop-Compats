@@ -13,7 +13,7 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 | **Xorberax Coop Compat** 1.0.2<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/XorberaxCoopCompat.zip) · [Source](Source/XorberaxCoopCompat) | Xorberax's Legacy: duplicated money and wiped accounts in the banks, plus scholars, troop training and honest work | Server **and** every player | Yes: banks, scholars, training and honest work, also after a server restart. Loans not yet |
 | **Heal on Kill Fix** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/HealOnKillFix.zip) · [Source](Source/HealOnKillFix) | Heal on Kill: healing by a percentage of damage does nothing. Also fixes it in single player | Only players who want it | Not yet |
 | **Coop Server Mod Runner** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopServerModRunner.zip) · [Source](Source/ServerModRunner) | Auto Resolve Rebalanced and Cultural Integration do nothing on a dedicated server | Server only | Not yet |
-| **Bellum Civile Coop Compat** 1.18.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/BellumCivileCoopCompat.zip) · [Source](Source/BellumCivileCoopCompat) | Bellum Civile 1.5.10: every PC ran its own politics. Now the server runs them for everyone. Port of [PlueRyvius's patch](https://github.com/PlueRyvius/ModderLords), no ModderLords needed. [Read this first](Source/BellumCivileCoopCompat/README.md): there is no clean way to remove it from a world later | Server **and** every player | Not yet |
+| **Bellum Civile Coop Compat** 1.18.2<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/BellumCivileCoopCompat.zip) · [Source](Source/BellumCivileCoopCompat) | Bellum Civile 1.5.10: every PC ran its own politics. Now the server runs them for everyone. Port of [PlueRyvius's patch](https://github.com/PlueRyvius/ModderLords), no ModderLords needed. [Read this first](Source/BellumCivileCoopCompat/README.md): there is no clean way to remove it from a world later | Server **and** every player | Not yet |
 | **Coop Settings Sync** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopSettingsSync.zip) · [Source](Source/CoopSettingsSync) | Every player has their own mod settings. This gives everyone the host's, for mods in Mod Options and for Useful Companions. Works with the game's own launcher | Server **and** every player | Not yet |
 | **Useful Companions Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/UsefulCompanionsCoopCompat.zip) · [Source](Source/UsefulCompanionsCoopCompat) | Useful Companions: the quartermaster never buys food, and daily companion and governor experience, prisoner recruiting and caravan guards don't work | Server **and** every player | Not yet |
 
@@ -37,6 +37,9 @@ If a patch goes on the server and every player, they all need the same version o
 
 **Error at the start with Xorberax Coop Compat 1.0.0 or Bellum Civile Coop Compat 1.18.0?** Those versions don't load. Replace
 the whole folder with the new version, on the server and on every PC.
+
+**No world loads on a server with Bellum Civile Coop Compat 1.18.1?** Update to 1.18.2 on the server and on every PC. If it still
+happens, please send `BellumCoopCompat.log` from the module's folder on the server.
 
 **Got Heal on Kill Fix from this page before?** Its folder was called `HealOnKillFix` then. Delete that one first.
 
