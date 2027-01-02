@@ -20,6 +20,7 @@ Last updated: 2 January 2027. Bannerlord 1.5.7, Bannerlord Coop 0.1.9.
 
 ### Raise your Banner Coop Compat 1.1.1
 
+- [x] The server starts and battles run with one player. The `Assets` folder of Raise your Banner had to be deleted on the server (not on the PCs)
 - [ ] Bearers move, follow orders and can be killed, by you and by others
 - [ ] Two players see the same bearers with the same banners
 - [ ] Reinforcements bring bearers who hold their banner up
@@ -61,9 +62,11 @@ Use Artem's Cinematic Combat **or** HEMA Combat Animation Overhaul, not both.
 
 - [ ] A child's 16th birthday. It had the same fault as the 2nd
 
-### Bellum Civile Coop Compat 1.18.3 (on hold)
+### Bellum Civile Coop Compat 1.18.4
 
-- [ ] The world loads with it. Try on a **copy** of the save, and send these three from the server, before it is started again:
+1.18.3 stopped every world: it gave Coop an old library of ButterLib. Found with the logs of 2 January and fixed in 1.18.4.
+
+- [ ] The world loads with it, a new one and a **copy** of the running one. If not, send these three from the server, before it is started again:
   - `BellumLoadErrors.log` and `BellumCoopCompat.log` from `engine\Modules\BellumCivile.CoopCompat.Community`
   - the newest `rgl_log_<number>.txt` from `C:\ProgramData\Mount and Blade II Bannerlord\logs`
 - [ ] Every player's clan can be voted for when a fief is given away

@@ -2,6 +2,11 @@
 
 Base: Bellum Civile Coop Compat 1.17.2 by PlueRyvius (folder `coop-compat` of https://github.com/PlueRyvius/ModderLords), made for Bellum Civile 1.5.9.
 
+## 1.18.4
+
+- **Worlds load again.** .NET asks a server's modules for every DLL it misses, and the first answer counts for good. This module answered for Coop too, out of ButterLib's folder, before the server's own module had started. Coop got ButterLib's Serilog 2.0 instead of its own 4.2, and its generated code didn't compile ("uses 'Serilog, Version=4.2.0.0' which has a higher version than referenced assembly"). Now only Mod Configuration Menu and UIExtenderEx are looked up, and Serilog only in Coop's folder.
+- New test `server-session`: the folders and the order of a real server, up to Coop's generated code.
+
 ## 1.18.3
 
 - Known problem: on a live server no world loads with this module. New `LoadWatch.cs` writes every error while a world loads to `BellumLoadErrors.log`, to find the cause.

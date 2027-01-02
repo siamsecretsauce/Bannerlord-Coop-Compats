@@ -20,7 +20,7 @@ static class Tests
         var groups = new Dictionary<string, Action<string[]>>
         {
             ["server"] = ServerTests.Start, ["server-without-screens"] = ServerTests.StartWithoutScreens, ["server-older-mcm"] = ServerTests.OlderMcm, ["server-has-bellum"] = ServerTests.AlreadyRuns,
-            ["server-other-version"] = ServerTests.OtherVersion, ["server-lost-bellum"] = ServerTests.LostBellum, ["twice"] = ServerTests.Twice,
+            ["server-other-version"] = ServerTests.OtherVersion, ["server-lost-bellum"] = ServerTests.LostBellum, ["twice"] = ServerTests.Twice, ["server-session"] = SessionTests.Run,
             ["pc"] = PlayerTests.Run, ["network"] = NetworkTests.Run, ["logic"] = LogicTests.Run,
             ["save"] = SaveTests.Write, ["save-without-bellum"] = SaveTests.ReadWithoutBellum, ["save-before-bellum"] = SaveTests.OldWorld,
         };

@@ -16,6 +16,7 @@ static class Boot
             if (Missing.Contains(name.Name)) return null;
             foreach (string folder in folders)
             {
+                if (WithoutCoop && folder == folders[1]) continue;
                 string path = Path.Combine(folder, name.Name + ".dll");
                 if (File.Exists(path)) return context.LoadFromAssemblyPath(path);
             }
@@ -26,6 +27,9 @@ static class Boot
 
     /// <summary>Assemblies a group wants to be absent, as they are on a server.</summary>
     public static readonly System.Collections.Generic.HashSet<string> Missing = new();
+
+    /// <summary>Coop's folder is not looked in: a server finds Coop's DLLs in its own way.</summary>
+    public static bool WithoutCoop;
 
     public static string Value(string variable)
     {

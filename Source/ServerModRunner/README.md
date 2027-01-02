@@ -4,7 +4,7 @@ Makes Auto Resolve Rebalanced and Cultural Integration take effect on a Bannerlo
 
 | | |
 |---|---|
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Auto Resolve Rebalanced | 1.57.0 |

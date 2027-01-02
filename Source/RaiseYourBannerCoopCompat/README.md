@@ -15,7 +15,7 @@ This is an unofficial module. It contains no code or files from Raise your Banne
 
 ## Status
 
-It passes its automated tests. It has not been played in a real session yet.
+It passes its automated tests. On a live server it has run well with one player so far. Several players are still to be tested.
 
 ## Cause
 
@@ -52,6 +52,9 @@ That probably explains soldiers who seem stuck or ignore orders. It is not prove
 
 Unzip `RaiseYourBannerCoopCompat.zip` into the server's `engine\Modules` folder and into `Modules` on every PC. Turn it on everywhere, with
 Raise your Banner, below Coop and that mod. Coop compares module lists, so the server has to list both too.
+
+If the server stops while starting and its `rgl_log_<number>.txt` ends after "Loading packages … RaiseYourBanner/Assets", delete the folder
+`Assets` in `RaiseYourBanner` on the server. Only there: every PC needs it to draw the banners.
 
 ## Settings: from the server
 

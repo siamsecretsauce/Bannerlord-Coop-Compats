@@ -156,11 +156,16 @@ namespace BellumCivileCoopCompat
             catch (TargetInvocationException ex) when (ex.InnerException != null) { throw ex.InnerException; }
         }
 
+        // What Bellum itself needs: the module that brings it. Nothing else may be looked up here, see below.
+        private static readonly Dictionary<string, string> Libraries = new Dictionary<string, string> { { "MCMv5", "Bannerlord.MBOptionScreen" }, { "Bannerlord.UIExtenderEx", "Bannerlord.UIExtenderEx" } };
+
         // Not Harmony: the copy made for players' PCs can't patch on a server's .NET, and the server has its own, which this module uses.
-        private static string OwnCopy(string library) => library == "0Harmony" ? null : new[] { "Bannerlord.MBOptionScreen", "Bannerlord.UIExtenderEx", "Bannerlord.ButterLib" }
-            .Select(module => Installed.FindDll(module, library + ".dll")).FirstOrDefault(found => found != null);
+        private static string OwnCopy(string library) => Libraries.TryGetValue(library, out var module) ? Installed.FindDll(module, library + ".dll") : null;
 
         // Bellum's libraries: the server lists their modules but does not load them, as they too are for players' PCs.
+        // .NET asks this for every DLL that anything in the server misses, Coop's included, and the first answer counts for good. The
+        // server's own module, which knows where Coop's are, starts later. Up to 1.18.3 ButterLib's folder was looked in too, so Coop got
+        // ButterLib's old Serilog and could not open any world.
         private static void ResolveLibraries()
         {
             AppDomain.CurrentDomain.AssemblyResolve += (sender, request) =>
@@ -170,11 +175,25 @@ namespace BellumCivileCoopCompat
                     var name = new AssemblyName(request.Name).Name;
                     foreach (var loaded in AppDomain.CurrentDomain.GetAssemblies())
                         if (loaded.GetName().Name == name) return loaded;
-                    var file = OwnCopy(name);
+                    var file = OwnCopy(name) ?? CoopsCopy(name);
                     return file == null ? null : Assembly.LoadFrom(file);
                 }
                 catch (Exception) { return null; }
             };
+        }
+
+        // .NET also remembers when nobody had an answer. Coop's log library is asked for as soon as somebody looks through Coop's types,
+        // which can be before the server's own module has started. So it is answered here, with Coop's copy and no other.
+        private static string CoopsCopy(string library)
+        {
+            if (library != "Serilog" && !library.StartsWith("Serilog.", StringComparison.Ordinal)) return null;
+            foreach (var loaded in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                if (loaded.IsDynamic || loaded.GetName().Name != "Common" && loaded.GetName().Name != "GameInterface" || string.IsNullOrEmpty(loaded.Location)) continue;
+                var file = Path.Combine(Path.GetDirectoryName(loaded.Location), library + ".dll");
+                if (File.Exists(file)) return file;
+            }
+            return null;
         }
 
         // ---- Bellum's start-up, without what needs a screen ----
