@@ -18,8 +18,8 @@ The mod's combat features (Deadly Combat, Cut Through Everyone, Friendly Fire, s
 
 ## Status
 
-It passes its automated tests. On a real dedicated server, banks, scholars and training worked, also after a restart and after
-logging in again. Honest work and loans haven't been confirmed in game yet. Back up your world first.
+It passes its automated tests. On a real dedicated server, banks, scholars, training and honest work worked, also after a
+restart and after logging in again. Loans haven't been confirmed in game yet. Back up your world first.
 
 **1.0.0 doesn't start.** The game stops with "could not be loaded due to a missing or conflicting dependency", on PCs and on the
 server. 1.0.1 fixes that.
@@ -121,6 +121,13 @@ An account belongs to a hero.
 Withdraw everything and repay your loans first, save, then delete the module on the server and the PCs. The save holds one
 line of text from this module, which the game ignores. Turn the mod's four features off again at the same time.
 
+## Interest adds up
+
+The mod pays 8.75% of the balance every 7 days by default, and a year in the game has only 84 days. 10,000 denars become about
+25 million in eight years. That is the mod's own rule, not an error, but a co-op world gets old enough to notice. To slow it
+down, lower `InterestRatePerSettlementProsperityFactor` (0.01 at least), raise `InterestAccrualRateInDays` (30 at most) or lower
+`MaxBankBalance` in the server's `Settings\XorberaxLegacy.json`, then restart the server.
+
 ## Two DLLs
 
 The game reads every type of every module before it starts the first one, when Coop's DLLs can't be found yet. So
@@ -129,7 +136,7 @@ Coop is there. Without Coop the second DLL is never loaded.
 
 ## Automated tests
 
-170 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
+172 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
 
 - **Real:** the game's heroes, towns, rosters, gold, crime, renown and war code and its save system; Harmony; Xorberax's
   Legacy; Coop's player registry, crime service, message broker, serializer, packet handler, and its patches on gold,
