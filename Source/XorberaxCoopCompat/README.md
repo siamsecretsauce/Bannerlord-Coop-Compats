@@ -20,7 +20,8 @@ The mod's combat features (Deadly Combat, Cut Through Everyone, Friendly Fire, s
 
 It passes its automated tests. On a real dedicated server, banks, scholars, training and honest work worked, also after a
 restart and after logging in again. Loans, their penalties and the
-interest are confirmed too. The battle fixes of 1.0.4 aren't yet. Back up your world first.
+interest are confirmed too. Deadly Combat worked in two battles of about 1000 soldiers
+with 5 players. Soldiers sometimes slid or died a moment later on another screen, but none was dead on one and fighting on another. Back up your world first.
 
 **1.0.0 doesn't start.** The game stops with "could not be loaded due to a missing or conflicting dependency", on PCs and on the
 server. 1.0.1 fixes that.
