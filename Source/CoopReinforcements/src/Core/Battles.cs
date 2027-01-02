@@ -37,7 +37,17 @@ namespace CoopReinforcements
             internal readonly int[] Joined = new int[2];
         }
 
+        /// <summary>Only for the log: what a party had when it joined, to compare after the battle.</summary>
+        private sealed class Came
+        {
+            internal string Battle;
+            internal MapEvent Where;
+            internal MobileParty Party;
+            internal string Name, Had;
+        }
+
         private static readonly List<Watched> All = new List<Watched>();
+        private static readonly List<Came> Joined = new List<Came>();
         private static Random _dice = new Random();
         private static Campaign _campaign;
         private static double _next;
@@ -52,7 +62,7 @@ namespace CoopReinforcements
             double now = Seconds();
             if (now < _next) return;
             _next = now + 1;
-            if (!ReferenceEquals(_campaign, Campaign.Current)) { _campaign = Campaign.Current; All.Clear(); lock (Coop.Decided) Coop.Decided.Clear(); }
+            if (!ReferenceEquals(_campaign, Campaign.Current)) { _campaign = Campaign.Current; All.Clear(); Joined.Clear(); lock (Coop.Decided) Coop.Decided.Clear(); }
             if (_campaign == null || !_campaign.GameStarted || _campaign.MapEventManager == null || !Coop.IsServer) return;
             // Coop would swallow an error in there, so it is counted here.
             Coop.OnGameThread(() => Entry.Guard(() => Look(now)));
@@ -75,7 +85,7 @@ namespace CoopReinforcements
                 if (id == null) continue;
                 var watched = new Watched { Id = id, Battle = battle, Settings = Settings.Now() };
                 All.Add(watched);
-                Log.Line("battle " + id + " has started: " + Alive(battle.DefenderSide) + " defenders, " + Alive(battle.AttackerSide) + " attackers.");
+                Log.Line("battle " + id + " has started: " + Alive(battle.DefenderSide) + " defenders (" + Who(battle.DefenderSide) + "), " + Alive(battle.AttackerSide) + " attackers (" + Who(battle.AttackerSide) + ").");
             }
             foreach (Watched w in All)
             {
@@ -86,6 +96,7 @@ namespace CoopReinforcements
                     Arrive(w, due);
                 }
             }
+            Afterwards();
         }
 
         /// <summary>A field battle on land with a player in it. Coop doesn't send help to other kinds either, and ships would need more than this.</summary>
@@ -127,7 +138,7 @@ namespace CoopReinforcements
                 if (way < 0 || way > s.Distance) continue;
                 double delay = s.Delay(way, party.Speed, Dice());
                 w.Coming.Add(new Coming { Party = party, Side = side, At = now + delay });
-                Log.Line("battle " + w.Id + ": " + party.Name + " (" + Men(party) + ") sets out for the " + side.ToString().ToLowerInvariant() + "s, " + way.ToString("0") + " away, there in " + delay.ToString("0") + " s.");
+                Log.Line("battle " + w.Id + ": " + party.Name + " of " + Faction(party) + " (" + Men(party) + ") sets out for the " + side.ToString().ToLowerInvariant() + "s, " + way.ToString("0") + " away, there in " + delay.ToString("0") + " s.");
             }
         }
 
@@ -183,10 +194,49 @@ namespace CoopReinforcements
             Coop.WithOpenWindow(w.Battle, () => Coop.Join(side, c.Party));
             if (c.Party.MapEvent != w.Battle) { Log.Line("battle " + w.Id + ": " + c.Party.Name + " was turned away by Coop."); return; }
             w.Joined[(int)c.Side]++;
-            Log.Line("battle " + w.Id + ": " + c.Party.Name + " joins the " + c.Side.ToString().ToLowerInvariant() + "s with " + men + " men.");
+            Log.Line("battle " + w.Id + ": " + c.Party.Name + " of " + Faction(c.Party) + " joins the " + c.Side.ToString().ToLowerInvariant() + "s with " + men + " men.");
+            Remember(w, c.Party);
+            if (c.Party.Army != null && c.Party.Army.LeaderParty == c.Party) foreach (MobileParty member in c.Party.AttachedParties) Remember(w, member);
             if (!w.Settings.Messages) return;
             try { Coop.Tell(w.Battle, c.Party.Name + " arrives with " + men + " men to help the " + (c.Side == BattleSideEnum.Attacker ? "attackers." : "defenders.")); }
             catch (Exception e) { Log.Once("tell", "the players can't be told: " + e.GetBaseException().Message); }
+        }
+
+        // ---- for the log: who they were, and what became of them
+
+        private static void Remember(Watched w, MobileParty party)
+        {
+            Joined.Add(new Came { Battle = w.Id, Where = w.Battle, Party = party, Name = Safe(() => party.Name.ToString()), Had = Troops(party) });
+        }
+
+        // A line in the log is never worth an error in a battle.
+        private static string Safe(Func<string> text) { try { return text() ?? "?"; } catch (Exception) { return "?"; } }
+
+        private static void Afterwards()
+        {
+            for (int i = Joined.Count - 1; i >= 0; i--)
+            {
+                Came h = Joined[i];
+                if (h.Party.IsActive && h.Party.MapEvent == h.Where && !h.Where.IsFinalized) continue;
+                Joined.RemoveAt(i);
+                Log.Line("after battle " + h.Battle + ": " + h.Name + " came with " + h.Had + "; " + (h.Party.IsActive ? "now " + Troops(h.Party) : "the party no longer exists") + ".");
+            }
+        }
+
+        private static string Troops(MobileParty party)
+        {
+            return Safe(() =>
+            {
+                int all = party.MemberRoster.TotalManCount, wounded = party.MemberRoster.TotalWounded;
+                return (all - wounded) + " healthy, " + wounded + " wounded, " + (party.PrisonRoster == null ? 0 : party.PrisonRoster.TotalManCount) + " prisoners";
+            });
+        }
+
+        private static string Faction(MobileParty party) { return Safe(() => party.MapFaction == null || party.MapFaction.Name == null ? "no faction" : party.MapFaction.Name.ToString()); }
+
+        private static string Who(MapEventSide side)
+        {
+            return Safe(() => string.Join(", ", side.Parties.Where(p => p != null && p.Party != null).Select(p => p.Party.MobileParty == null ? p.Party.Name.ToString() : p.Party.MobileParty.Name + " of " + Faction(p.Party.MobileParty))));
         }
 
         private static string Hindered(Watched w, Coming c)

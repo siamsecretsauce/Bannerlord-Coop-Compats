@@ -5,11 +5,15 @@ using System.Reflection;
 
 namespace CoopReinforcements
 {
-    /// <summary>Writes to the console (the server's log) and to CoopReinforcements.log in this module's folder.</summary>
+    /// <summary>
+    /// Writes to the console and to CoopReinforcements.log in this module's folder. The file is kept when the server restarts, which many
+    /// servers do several times a day. When it gets big it becomes CoopReinforcements.old.log.
+    /// </summary>
     internal static class Log
     {
         private static readonly object Gate = new object();
         private static readonly HashSet<string> Said = new HashSet<string>();
+        internal const long Biggest = 1000000;
         private static string _file;
         private static bool _started;
 
@@ -30,19 +34,30 @@ namespace CoopReinforcements
                     {
                         _started = true;
                         string file = Path.Combine(ModuleFolder(), "CoopReinforcements.log");
-                        try { File.WriteAllText(file, ""); }
+                        try { Open(file); }
                         catch (Exception)
                         {
                             // The module's folder can't be written to.
                             file = Path.Combine(Path.GetTempPath(), "CoopReinforcements.log");
-                            File.WriteAllText(file, "");
+                            Open(file);
                         }
                         _file = file;
                     }
-                    if (_file != null) File.AppendAllText(_file, DateTime.Now.ToString("HH:mm:ss ") + text + Environment.NewLine);
+                    if (_file != null) File.AppendAllText(_file, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + text + Environment.NewLine);
                 }
                 catch { _file = null; }
             }
+        }
+
+        private static void Open(string file)
+        {
+            var old = new FileInfo(file);
+            if (old.Exists && old.Length > Biggest)
+            {
+                File.Copy(file, Path.ChangeExtension(file, ".old.log"), true);
+                File.WriteAllText(file, "");
+            }
+            File.AppendAllText(file, Environment.NewLine + "---- server start" + Environment.NewLine);
         }
 
         /// <summary>The folder of this DLL: bin/Win64_Shipping_Client or bin/Win64_Shipping_Server.</summary>
