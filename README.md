@@ -19,8 +19,9 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 | **Combat Animations Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CombatAnimationsCoopCompat.zip) · [Source](Source/CombatAnimationsCoopCompat) | Artem's Cinematic Combat **or** HEMA Combat Animation Overhaul (one of the two): the server stutters and keeps writing crash dumps, and in battles each PC also moves the soldiers of other players | Server **and** every player | **Not yet** |
 | **Dismemberment Coop Compat** 1.1.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/DismembermentCoopCompat.zip) · [Source](Source/DismembermentCoopCompat) | Cleave Dismemberment: the server stutters and keeps writing crash dumps, and only one player sees a limb come off | Server **and** every player | **Not yet** |
 | **ForgeMaster Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/ForgeMasterCoopCompat.zip) · [Source](Source/ForgeMasterCoopCompat) | ForgeMaster's own Forge tab: items are gone after a relog and the materials are back | Server **and** every player | **Not yet** |
+| **Coop Reinforcements** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopReinforcements.zip) · [Source](Source/CoopReinforcements) | Replaces Reinforcement System, which doesn't work in co-op: nearby parties join a field battle of players while it is being fought | Server only | **Not yet** |
 
-All ten pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
+All eleven pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
 change their files.
 
 ## Install
@@ -57,7 +58,7 @@ No, all of them are made to be added to a world you already play. Back up the sa
 - **Coop Settings Sync:** nothing changes in the save.
 - **Useful Companions Coop Compat:** each player tells their quartermaster once more to buy food. Companions, governors and
   caravans start gaining experience they didn't get before.
-- **ForgeMaster Coop Compat:** nothing changes in the save.
+- **ForgeMaster Coop Compat** and **Coop Reinforcements:** nothing changes in the save.
 - **The two animation patches:** nothing changes in the save. ArtemCore, which Artem's Cinematic Combat needs, adds its own data to it.
 - **Coop Server Mod Runner:** towns and castles that players already hold count as fully integrated.
 - **Bellum Civile Coop Compat:** titles, councils, factions and laws are made from the world as it is that day. Rebellions
@@ -70,7 +71,7 @@ these mods' animations, warns about each and writes a dump for it. **If the serv
 `rgl_log_*.txt` from `C:\ProgramData\Mount and Blade II Bannerlord\logs`. All players need the combat mods in the same order, because Coop sends
 animations as numbers.
 
-## Why do two of them start with `DedicatedServer.`?
+## Why do some of them start with `DedicatedServer.`?
 
 Coop's join check skips modules whose id starts with that, so players can join without them. That suits a patch that is
 optional or only for the server. The prefix doesn't decide where the code runs, so please leave those names as they are.

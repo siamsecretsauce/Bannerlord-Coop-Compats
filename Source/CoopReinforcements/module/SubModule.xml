@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+    <Name value="Coop Reinforcements"/>
+    <Id value="DedicatedServer.CoopReinforcements"/>
+    <Version value="v1.0.0"/>
+    <ModuleType value="Community"/>
+    <Official value="false"/>
+    <DefaultModule value="false"/>
+    <SingleplayerModule value="true"/>
+    <MultiplayerModule value="false"/>
+    <DependedModules/>
+    <DependedModuleMetadatas>
+        <DependedModuleMetadata id="Coop" order="LoadBeforeThis" optional="true"/>
+    </DependedModuleMetadatas>
+    <SubModules>
+        <!-- No tags on purpose: a dedicated server skips code that is tagged DedicatedServerType none. -->
+        <SubModule>
+            <Name value="Coop Reinforcements"/>
+            <DLLName value="CoopReinforcements.dll"/>
+            <SubModuleClassType value="CoopReinforcements.SubModule"/>
+            <Tags/>
+        </SubModule>
+    </SubModules>
+    <Xmls/>
+</Module>
