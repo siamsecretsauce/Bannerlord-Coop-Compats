@@ -46,7 +46,7 @@ Now the server does the shopping:
 |---|---|
 | Quartermaster buys food | fixed, on the server |
 | Daily experience for scouts, quartermasters, surgeons, caravan leaders and governors | fixed, for all players' clans |
-| Quartermaster talks prisoners round | fixed |
+| Quartermaster talks prisoners round | fixed, works so far in a real session |
 | Caravans hire guards | fixed. Without this module the guards appeared on single PCs only |
 | 500 denars when a companion wins a tournament | fixed |
 | "Focus on different skills" | fixed, the server gives the points back |
