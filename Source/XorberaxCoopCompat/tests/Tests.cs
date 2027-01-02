@@ -154,6 +154,7 @@ static class Tests
             Part("Training", TrainingWays);
             Part("Scholars past midnight", LateScholars);
             Part("Honest work", WorkWays);
+            Part("Nine years of interest", NineYears);
             Part("Outside of co-op", SinglePlayer);
             Part("Missing parts", MissingParts);
         }
@@ -376,6 +377,54 @@ static class Tests
     }
 
     static float Crime(Hero hero) => Host.Players.TryGetPlayer(hero, out Player p) && p.CrimeRatings.TryGetValue("Kingdom_north", out float v) ? v : 0f;
+
+    /// <summary>A co-op server runs for years while nobody looks. Interest must never be paid more often than the mod itself would.</summary>
+    static void NineYears()
+    {
+        Account account = Side.Ledger.Ensure(_bert.StringId, _ortysia.StringId);
+        account.Open = true;
+        account.Owed = 0;
+        foreach (Hero hero in new[] { _anna, _bert }) World.Set(hero, "_heroState", Hero.CharacterStates.Active);
+        float prosperity = _ortysia.Town.Prosperity;
+        long balance = account.Balance, max = Side.Rules.Int("MaxBankBalance"), last = account.LastInterest;
+        double interest = account.Interest;
+        Side.Rules.ReadJson("{\"MaxBankBalance\": 100000000}");
+        account.Balance = 10000;
+        account.Interest = Math.Round(prosperity * 0.0875);
+        account.LastInterest = Clock.Now;
+        // The original mod's own sums, with its float and rounding.
+        int original = 10000, paid = 0, paidByOriginal = 0;
+        float rate = (float)Math.Round(prosperity * 0.0875f);
+        long originalLast = Clock.Now, before = 10000;
+        var random = new Random(7);
+        double late = 0;
+        for (int day = 0; day < 9 * 84; day++)
+        {
+            // A daily tick comes with the first frame after midnight, so a little later on some days than on others.
+            double next = random.NextDouble() * 0.5;
+            Pass(24 + next - late);
+            late = next;
+            On(Host);
+            Side.Day();
+            Side.Day();   // asking twice on one day must change nothing
+            if (Clock.Now - originalLast >= 7 * Clock.Day)
+            {
+                original = (int)((double)original + (double)rate);
+                rate = (float)Math.Round(original * 0.0875f + prosperity * 0.0875f);
+                originalLast = Clock.Now;
+                paidByOriginal++;
+            }
+            if (account.Balance != before) { paid++; before = account.Balance; }
+            if (day % 84 == 83) Console.WriteLine("        after " + (day + 1) / 84 + " years: " + account.Balance.ToString("#,##0") + " (the original mod: " + original.ToString("#,##0") + "), paid " + paid + " times");
+        }
+        Ok(paid == paidByOriginal && paid <= 9 * 84 / 7, "paid as often as by the original mod, and never twice in 7 days");
+        Ok(Math.Abs(account.Balance - original) < original * 0.0001, "the balance is the original mod's");
+        Side.Rules.ReadJson("{\"MaxBankBalance\": " + max + "}");
+        account.Balance = balance; account.Interest = interest; account.LastInterest = last;
+        foreach (Account other in Side.Ledger.Accounts) other.LastInterest = Math.Max(other.LastInterest, Clock.Now);
+        Deliver(Host, Pc, _serverPeer, to => to == _annaPeer);
+        Refresh();
+    }
 
     static void Loans()
     {
