@@ -15,8 +15,8 @@ This is an unofficial module. It contains no code or files from ForgeMaster, Ban
 
 ## Status
 
-It passes its automated tests. In a real session infinite stamina, forging, crafting, refining and smelting worked. The experience settings, and whether a
-forged item is still there after a relog, have not been confirmed yet.
+It passes its automated tests. In a real session infinite stamina, forging, crafting, refining and smelting worked, a forged item
+was still there after a relog, and every player had the experience multipliers set on the server.
 
 ## Cause
 
