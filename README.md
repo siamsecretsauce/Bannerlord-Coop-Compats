@@ -23,7 +23,7 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 | **Coop Milestone Fix** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopMilestoneFix.zip) · [Source](Source/CoopMilestoneFix) | Not a mod's fault but Coop's: the server refuses the milestone choices for a child's 2nd and 16th birthday and asks again after every rejoin | Server only | Yes: a milestone that kept coming back is accepted |
 | **Raise your Banner Coop Compat** 1.1.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/RaiseYourBannerCoopCompat.zip) · [Source](Source/RaiseYourBannerCoopCompat) | Raise your Banner: every PC adds its own extra banner bearers, and soldiers get stuck or ignore orders | Server **and** every player | **Not yet** |
 
-All thirteen pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
+All thirteen pass their automated tests. What has been tried in real games is in the [testing list](TESTING.md). You still need the original mods. The patches contain nothing from them and don't
 change their files.
 
 ## Install
