@@ -32,7 +32,8 @@ class Anvil : DefaultSmithingModel
     public override int GetSkillXpForSmithingInFreeBuildMode(ItemObject item) => 40;
     public override int GetSkillXpForSmelting(ItemObject item) => 7;
     public override int GetEnergyCostForRefining(ref Crafting.RefiningFormula formula, Hero hero) => 6;
-    public override int GetSkillXpForRefining(ref Crafting.RefiningFormula formula) => 3;
+    public override int GetSkillXpForRefining(ref Crafting.RefiningFormula formula) => 30;
+    public override int GetSkillXpForSmithingInCraftingOrderMode(ItemObject item) => 20;
     public override int[] GetSmeltingOutputForItem(ItemObject item) => new[] { 0, 0, 0, 0, 2, 0, 0, 0, -1 };
 }
 
@@ -129,7 +130,7 @@ static class Tests
         Type shop = AccessTools.TypeByName("GameInterface.Services.ItemRosters.Patches.ItemRosterPatch");
         new Harmony("coop").CreateClassProcessor(shop).Patch();
         var screen = new Harmony("screen");
-        screen.Patch(AccessTools.Method(typeof(Hero), "AddSkillXp"), new HarmonyMethod(typeof(Screen), "Learn"));
+        screen.Patch(AccessTools.Method(typeof(Hero), "AddSkillXp"), new HarmonyMethod(typeof(Screen), "Learn") { priority = Priority.Last });
         screen.Patch(AccessTools.Method(typeof(TaleWorlds.CampaignSystem.Party.PartyBase), "SetVisualAsDirty"), new HarmonyMethod(typeof(Screen), "Skip"));
         screen.Patch(AccessTools.PropertyGetter(typeof(Hero), "IsWounded"), new HarmonyMethod(typeof(Screen), "Healthy"));
         screen.Patch(AccessTools.PropertyGetter(typeof(ItemObject), "Tierf"), new HarmonyMethod(typeof(Tests), nameof(Fourth)));
@@ -343,10 +344,15 @@ static class Tests
     }
 
     static bool _smithyOpen, _endlessPlayer, _endlessCompanions;
-    static float _cost = 1;
+    static float _cost = 1, _free = 1, _order = 1, _smelt = 1, _refine = 1;
     public static bool EndlessPlayer(ref bool __result) { __result = _endlessPlayer; return false; }
     public static bool EndlessCompanions(ref bool __result) { __result = _endlessCompanions; return false; }
     public static bool Cost(ref float __result) { __result = _cost; return false; }
+    public static bool FreeXp(ref float __result) { __result = _free; return false; }
+    public static bool OrderXp(ref float __result) { __result = _order; return false; }
+    public static bool SmeltXp(ref float __result) { __result = _smelt; return false; }
+    public static bool RefineXp(ref float __result) { __result = _refine; return false; }
+    public static bool OrderReward(ref float __result) { __result = 180; return false; }
 
     /// <summary>Runs Coop's own class for the server's smithing, with the game's own stamina records.</summary>
     static void StaminaSettings()
@@ -356,6 +362,10 @@ static class Tests
         h.Patch(AccessTools.PropertyGetter(config, "InfiniteStaminaPlayer"), new HarmonyMethod(typeof(Tests), nameof(EndlessPlayer)));
         h.Patch(AccessTools.PropertyGetter(config, "InfiniteStaminaCompanions"), new HarmonyMethod(typeof(Tests), nameof(EndlessCompanions)));
         h.Patch(AccessTools.PropertyGetter(config, "EnergyCostMultiplier"), new HarmonyMethod(typeof(Tests), nameof(Cost)));
+        foreach (var (name, own) in new[] { ("XpFreeBuildMultiplier", nameof(FreeXp)), ("XpOrderMultiplier", nameof(OrderXp)), ("XpSmeltMultiplier", nameof(SmeltXp)), ("XpRefineMultiplier", nameof(RefineXp)) })
+            h.Patch(AccessTools.PropertyGetter(config, name), new HarmonyMethod(typeof(Tests), own));
+        h.Patch(AccessTools.Method(typeof(GameInterface.Services.Smithing.Interfaces.ICraftingCampaignBehaviorInterface).Assembly.GetType("GameInterface.Services.Smithing.Handlers.CraftingCampaignBehaviorCraftingHandler"), "FlushCoalescer"), new HarmonyMethod(typeof(Screen), "Skip"));
+        h.Patch(AccessTools.Method(typeof(TaleWorlds.CampaignSystem.CraftingSystem.CraftingOrder), "GetOrderExperience"), new HarmonyMethod(typeof(Tests), nameof(OrderReward)));
         foreach (string name in new[] { "OnEquipmentSmeltedByHero", "OnItemsRefined" }) h.Patch(AccessTools.Method(typeof(CampaignEventDispatcher), name), new HarmonyMethod(typeof(Screen), "Skip"));
         if (CampaignEventDispatcher.Instance == null) World.Set(Realm, "CampaignEventDispatcher", World.New(typeof(CampaignEventDispatcher)));
 
@@ -389,9 +399,9 @@ static class Tests
         Entry_("Tick");
         Ok(Sent.Count == 0, "with the smithy closed nothing is sent");
         Open(true, false, 1);
-        Ok(Sent.Count(t => t == typeof(FmcStamina)) == 1, "opening the smithy sends the settings");
+        Ok(Sent.Count(t => t == typeof(FmcSettings)) == 1, "opening the smithy sends the settings");
         On(Pc); Entry_("Tick"); Entry_("Tick");
-        Ok(Sent.Count(t => t == typeof(FmcStamina)) == 1, "once");
+        Ok(Sent.Count(t => t == typeof(FmcSettings)) == 1, "once");
 
         Ok(Melt(_anna, 0, out told) && Left(_anna) == 0 && told == 0, "endless for the player: melts with no stamina, and it costs none");
         Ok(Melt(_anna, 50, out told) && Left(_anna) == 50 && told == 50, "with some left: still costs none");
@@ -414,11 +424,47 @@ static class Tests
         Ok(Melt(_anna, 50, out told) && told == 45 && Left(_anna) == 45 && Melt(_helper, 50, out told) && told == 45, "half the cost");
         Open(false, false, 10);
         Ok(Melt(_anna, 50, out told) && told == 0 && Left(_anna) == 0, "ten times the cost stops at 0");
-        On(Host); MessageBroker.Instance.Publish(_annaPeer, new FmcStamina { Protocol = 1, Cost = float.NaN });
+        On(Host); MessageBroker.Instance.Publish(_annaPeer, new FmcSettings { Protocol = 1, Cost = float.NaN, FreeBuild = 1, Order = 1, Smelt = -3, Refine = 1 });
         Ok(Melt(_anna, 50, out told) && told == 40, "a cost that is no number counts as normal");
 
+        // Experience. Coop's own method for a finished weapon, with its own message.
+        Type handler = coop.GetType().Assembly.GetType("GameInterface.Services.Smithing.Handlers.CraftingCampaignBehaviorCraftingHandler", true);
+        object rewards = RuntimeHelpers.GetUninitializedObject(handler);
+        World.Set(rewards, "messageBroker", Fake.Of<IMessageBroker>((m, a) => null));
+        World.Set(rewards, "objectManager", Autofac.ResolutionExtensions.Resolve<GameInterface.Services.ObjectManager.IObjectManager>(Host.Container));
+        World.Set(rewards, "craftingCampaignBehaviorInterface", coop);
+        World.Set(rewards, "statisticsInterface", Fake.Of<GameInterface.Services.CampaignService.Statistics.Interfaces.IStatisticsCampaignBehaviorInterface>((m, a) => null));
+        World.Registry["ItemObject_made"] = _plate;
+        var order = (TaleWorlds.CampaignSystem.CraftingSystem.CraftingOrder)RuntimeHelpers.GetUninitializedObject(typeof(TaleWorlds.CampaignSystem.CraftingSystem.CraftingOrder));
+        string town = "Settlement_town";
+        World.Registry[town] = _town;
+        string Learns(Action work) { On(Host); Learned.Clear(); work(); return string.Join("; ", Learned.Select(l => l.Key.StringId + " " + string.Join(",", l.Value))); }
+        string Make(Hero smith, bool free) => Learns(() => AccessTools.Method(handler, "ApplyCraftingRewards").Invoke(rewards, new object[]
+            { new GameInterface.Services.Smithing.Messages.NetworkCreateCraftedWeaponInternalServer(free, null, null, null, null, null, null, null, null, "Hero_" + smith.PartyBelongedTo.LeaderHero.StringId, null, null, town, null), smith, null, free ? null : order, "made" }));
+        string Refine(Hero smith) => Learns(() => { smithy.SetHeroCraftingStamina(smith, 100); coop.DoRefinement(smithy, smith, formula); });
+        string Melts(Hero smith) => Learns(() => Melt(smith, 100, out _));
+        Open(false, false, 1);
+        string plain = Melts(_anna) + " | " + Refine(_anna) + " | " + Make(_anna, true) + " | " + Make(_anna, false);
+        Ok(plain == "Player1 Crafting 7 | Player1 Crafting 30 | Player1 Crafting 40 | Player1 Crafting 200", "experience with the mod's default settings: as Coop gives it (" + plain + ")");
+        _free = _order = _smelt = _refine = 1.5f;
+        Open(false, false, 1);
+        string more = Melts(_anna) + " | " + Refine(_anna) + " | " + Make(_anna, true) + " | " + Make(_anna, false);
+        Ok(more == "Player1 Crafting 10.5 | Player1 Crafting 45 | Player1 Crafting 60 | Player1 Crafting 300", "all four at x1.5: smelting, refining, weapons and the whole reward of an order (" + more + ")");
+        Ok(Make(_helper, true) == "companion_1 Crafting 60", "for her companion too");
+        Ok(Melts(_bert) == "Player2 Crafting 7" && Make(_bertHelper, false) == "companion_2 Crafting 200", "not for a player who hasn't sent settings");
+        _free = 2; _order = 3; _smelt = 4; _refine = 5;
+        Open(false, false, 1);
+        string each = Melts(_anna) + " | " + Refine(_anna) + " | " + Make(_anna, true) + " | " + Make(_anna, false);
+        Ok(each == "Player1 Crafting 28 | Player1 Crafting 150 | Player1 Crafting 80 | Player1 Crafting 600", "each setting counts for its own work");
+        Ok(Learns(() => _anna.AddSkillXp(DefaultSkills.Crafting, 10)) == "Player1 Crafting 10", "experience from anything else stays as it is");
+        On(Pc); _smithyOpen = true; Fill(_anna); On(Pc);
+        Client.Seconds = () => _seconds;
+        Learned.Clear(); Craft(_anna, out _); Deliver(Pc, Host, _annaPeer); Deliver(Host, Pc, _serverPeer);
+        Ok(Learned.TryGetValue(_anna, out var once) && once.SequenceEqual(new[] { "Crafting 40" }), "the Forge tab's experience comes from the PC and isn't multiplied a second time on the server");
+        _free = _order = _smelt = _refine = 1;
+
         Sent.Clear(); On(Pc); _smithyOpen = false; Entry_("Tick"); _smithyOpen = true; Entry_("Tick");
-        Ok(Sent.Count(t => t == typeof(FmcStamina)) == 1, "opening it again sends them again");
+        Ok(Sent.Count(t => t == typeof(FmcSettings)) == 1, "opening it again sends them again");
         Pc.Outbox.Clear(); _smithyOpen = false; Entry_("Tick");
 
         // The Forge tab itself: the mod already says what it costs.

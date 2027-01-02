@@ -18,7 +18,7 @@ namespace ForgeMasterCoopCompat
         private static PropertyInfo _open;
         private static FieldInfo _kind, _count, _batch, _reason, _melting;
         private static Func<bool> _free;
-        private static PropertyInfo _endlessPlayer, _endlessCompanions, _staminaCost;
+        private static PropertyInfo _endlessPlayer, _endlessCompanions, _staminaCost, _freeBuild, _order, _smelt, _refine;
 
         internal static MethodInfo Craft, Smelt, Tick;
 
@@ -56,6 +56,10 @@ namespace ForgeMasterCoopCompat
                 _endlessPlayer = Setting(config, "InfiniteStaminaPlayer", typeof(bool));
                 _endlessCompanions = Setting(config, "InfiniteStaminaCompanions", typeof(bool));
                 _staminaCost = Setting(config, "EnergyCostMultiplier", typeof(float));
+                _freeBuild = Setting(config, "XpFreeBuildMultiplier", typeof(float));
+                _order = Setting(config, "XpOrderMultiplier", typeof(float));
+                _smelt = Setting(config, "XpSmeltMultiplier", typeof(float));
+                _refine = Setting(config, "XpRefineMultiplier", typeof(float));
                 return null;
             }
             catch (MissingMemberException e) { return e.Message; }
@@ -104,9 +108,16 @@ namespace ForgeMasterCoopCompat
         internal static ItemModifier Quality(ItemObject item, Hero smith) { return (ItemModifier)_quality.Invoke(null, new object[] { item, smith }); }
         internal static int Experience(ItemObject item, int usual) { return (int)_xp.Invoke(null, new object[] { item, usual }); }
 
-        internal static bool EndlessPlayer { get { return (bool)_endlessPlayer.GetValue(null, null); } }
-        internal static bool EndlessCompanions { get { return (bool)_endlessCompanions.GetValue(null, null); } }
-        internal static float StaminaCost { get { return (float)_staminaCost.GetValue(null, null); } }
+        /// <summary>What the mod is set to on this PC.</summary>
+        internal static Net.FmcSettings Settings()
+        {
+            return new Net.FmcSettings
+            {
+                Protocol = Server.Protocol, EndlessPlayer = (bool)_endlessPlayer.GetValue(null, null), EndlessCompanions = (bool)_endlessCompanions.GetValue(null, null),
+                Cost = (float)_staminaCost.GetValue(null, null), FreeBuild = (float)_freeBuild.GetValue(null, null), Order = (float)_order.GetValue(null, null),
+                Smelt = (float)_smelt.GetValue(null, null), Refine = (float)_refine.GetValue(null, null)
+            };
+        }
 
         // ---- the Forge tab, when it is open
 

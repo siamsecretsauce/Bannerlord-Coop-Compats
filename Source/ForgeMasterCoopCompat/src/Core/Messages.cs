@@ -30,16 +30,27 @@ namespace ForgeMasterCoopCompat.Net
     }
 
     /// <summary>
-    /// Player to server: the mod's stamina settings. The mod doesn't run on the server, and the server does the work of the game's own
+    /// Player to server: the mod's stamina and experience settings. The mod doesn't run on the server, and the server does the work of the game's own
     /// smithing tabs.
     /// </summary>
     [ProtoContract]
-    public sealed class FmcStamina : ICommand
+    public sealed class FmcSettings : ICommand
     {
         [ProtoMember(1)] public int Protocol { get; set; }
         [ProtoMember(2)] public bool EndlessPlayer { get; set; }
         [ProtoMember(3)] public bool EndlessCompanions { get; set; }
         [ProtoMember(4)] public float Cost { get; set; }
+        /// <summary>Experience multipliers.</summary>
+        [ProtoMember(5)] public float FreeBuild { get; set; }
+        [ProtoMember(6)] public float Order { get; set; }
+        [ProtoMember(7)] public float Smelt { get; set; }
+        [ProtoMember(8)] public float Refine { get; set; }
+
+        internal string Text()
+        {
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, "endless stamina for the player {0}, for companions {1}, stamina cost x{2}; experience: weapons x{3}, orders x{4}, smelting x{5}, refining x{6}",
+                EndlessPlayer ? "on" : "off", EndlessCompanions ? "on" : "off", Cost, FreeBuild, Order, Smelt, Refine);
+        }
     }
 
     /// <summary>Server to the player who asked. By then the baggage and the stamina have been sent.</summary>

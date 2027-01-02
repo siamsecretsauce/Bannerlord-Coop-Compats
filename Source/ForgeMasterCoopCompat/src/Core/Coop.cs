@@ -33,7 +33,7 @@ namespace ForgeMasterCoopCompat
         internal static void RegisterMessages()
         {
             ISerializableTypeMapper mapper;
-            if (ContainerProvider.TryResolve<ISerializableTypeMapper>(out mapper)) mapper.AddTypes(new[] { typeof(FmcRequest), typeof(FmcReply), typeof(FmcStamina) });
+            if (ContainerProvider.TryResolve<ISerializableTypeMapper>(out mapper)) mapper.AddTypes(new[] { typeof(FmcRequest), typeof(FmcReply), typeof(FmcSettings) });
         }
 
         /// <summary>Changes made in there are always passed on to the players by Coop.</summary>

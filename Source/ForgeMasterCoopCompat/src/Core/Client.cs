@@ -40,7 +40,7 @@ namespace ForgeMasterCoopCompat
         private static int _number, _waitingFor;
         private static double _since;
         private static string _what;
-        private static FmcStamina _told;
+        private static string _told;
 
         /// <summary>Real seconds. Replaced in tests.</summary>
         internal static Func<double> Seconds = () => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
@@ -67,7 +67,7 @@ namespace ForgeMasterCoopCompat
             }
             if (network == null || Campaign.Current == null) return;
             if (!_tried) { _tried = true; Install(); }
-            if (_patched) TellStamina();
+            if (_patched) TellSettings();
             if (_waitingFor == 0 || Seconds() - _since < Patience) return;
             _waitingFor = 0;
             Log.Line("no answer from the server for " + _what + ".");
@@ -75,14 +75,14 @@ namespace ForgeMasterCoopCompat
         }
 
         /// <summary>Every time the smithy opens, and again when a setting changes in there.</summary>
-        private static void TellStamina()
+        private static void TellSettings()
         {
             if (!InSmithy()) { _told = null; return; }
-            bool player = Mod.EndlessPlayer, companions = Mod.EndlessCompanions;
-            float cost = Mod.StaminaCost;
-            if (_told != null && _told.EndlessPlayer == player && _told.EndlessCompanions == companions && _told.Cost == cost) return;
-            _told = new FmcStamina { Protocol = Server.Protocol, EndlessPlayer = player, EndlessCompanions = companions, Cost = cost };
-            _network.SendAll(_told);
+            FmcSettings now = Mod.Settings();
+            string text = now.Text();
+            if (_told == text) return;
+            _told = text;
+            _network.SendAll(now);
         }
 
         private static void Listen()
