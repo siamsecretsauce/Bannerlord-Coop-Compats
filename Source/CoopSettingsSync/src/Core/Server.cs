@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using Common;
 using Common.Messaging;
@@ -76,6 +77,42 @@ namespace CoopSettingsSync
             if (ContainerProvider.TryResolve<INetwork>(out network)) network.SendAll(_now);
         }
 
+        /// <summary>The settings that Xorberax Coop Compat sends by itself (its Rules.cs).</summary>
+        private static readonly HashSet<string> XorberaxRules = new HashSet<string>
+        {
+            "EnableBanksofCalradiaMod", "MinimumRenownRequiredToTakeOutLoan", "AvailableLoanAmountPerRenown", "MinimumLoanAmount", "RenownCostPerLoanAmountDivisor", "LoanTerm",
+            "RenownLossForUnpaidLoan", "CrimeRatingIncreaseForUnpaidLoan", "RecurringCrimeRatingIncreaseForUnpaidLoan", "LoanLateFeeInterestRatePerSettlementProsperityFactor",
+            "InterestRatePerSettlementProsperityFactor", "InterestAccrualRateInDays", "BankAccountOpeningCostBase", "BankAccountOpeningCostSettlementProsperityFactor",
+            "MaxCriminalRatingForUnpaidLoan", "MaxBankBalance",
+            "EnableScholarsofCalradiaMod", "NoviceScholarExperienceGain", "NoviceScholarCostPerAttendee", "NoviceLectureDurationInHours", "IntermediateScholarExperienceGain",
+            "IntermediateScholarCostPerAttendee", "IntermediateLectureDurationInHours", "AdvancedScholarExperienceGain", "AdvancedScholarCostPerAttendee", "AdvancedLectureDurationInHours",
+            "ExpertScholarExperienceGain", "ExpertScholarCostPerAttendee", "ExpertLectureDurationInHours", "ScholarAppearanceProbability",
+            "EnableTrainingFieldMod", "MaxSkillValue", "MaximumHoursToTrain", "TrainingCooldownHours", "TrainingCostPerUnit", "AdditionalFeeForSettlementFactor",
+            "AdditionalExperiencePerHourPerSettlementMilitia", "EnableTrainingInjury", "EnableSkillBasedExperienceGain", "ArenaExperiencePerHour", "ArenaInjuryProbability",
+            "EnableHonestWorkMod", "HoursInShift", "WorkCooldownInHours", "MaxPercentageOfSettlementFundsToEarnFromFullShift", "RelationChangeWithVillageNotablesFromFullShift",
+            "AthleticsExperienceGainedFromFullShift", "BonusPercentageOfPaymentGainedPerWorker", "PaymentLimit", "ProbabilityOfReceivingGift", "MaxGiftQuantity"
+        };
+
+        /// <summary>A matter of taste and of the screen, not of the rules.</summary>
+        private static bool Camera(string key)
+        {
+            return key.Contains("Camera") || key.Contains("PositionXOffset") || key.Contains("PositionYOffset") || key.Contains("PositionZOffset")
+                || key == "BearingOffset" || key == "ElevationOffset" || key == "ThirdPersonFieldOfView" || key == "RevertWhenAimingReturnDelay" || key == "TemporaryShoulderSwitchDuration";
+        }
+
+        private static int Keep(CssGroup group, Func<string, bool> wanted)
+        {
+            int removed = 0;
+            for (int i = group.Keys.Count - 1; i >= 0; i--)
+            {
+                if (wanted(group.Keys[i])) continue;
+                group.Keys.RemoveAt(i);
+                group.Values.RemoveAt(i);
+                removed++;
+            }
+            return removed;
+        }
+
         /// <summary>
         /// Mods that run on the server use the same files, and not the settings saved on the PC the server runs on. Only for mods in Mod
         /// Configuration Menu that are there; nothing is saved. Looked at every time, because a mod can load its settings later.
@@ -124,9 +161,16 @@ namespace CoopSettingsSync
             bool first = _files == null;
             _files = files;
             List<CssGroup> groups = SettingsFiles.Read(Folder, Log.Line);
-            // That module brings its own rules, and two hands on the same settings would fight.
-            if (groups.RemoveAll(g => g.Kind == "mcm" && g.Id == "XorberaxLegacy" && AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "XorberaxCoopCompat")) > 0)
-                Log.Line("XorberaxLegacy.json: Xorberax Coop Compat reads this file itself (from version 1.0.3) and sends its rules to the players.");
+            // That module brings its own rules, and two hands on the same settings would fight. The rest of the file is ours.
+            foreach (CssGroup group in groups.Where(g => g.Kind == "mcm" && g.Id == "XorberaxLegacy").ToList())
+            {
+                Assembly compat = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "XorberaxCoopCompat.Core" || a.GetName().Name == "XorberaxCoopCompat");
+                if (compat == null) break;
+                int rules = Keep(group, k => !XorberaxRules.Contains(k)), camera = Keep(group, k => !Camera(k));
+                Log.Line("XorberaxLegacy.json: " + rules + " settings of banks, scholars, training and work are sent by Xorberax Coop Compat, "
+                    + group.Keys.Count + " of its battles from here. " + camera + " camera settings stay each player's own.");
+                if (group.Keys.Count == 0) groups.Remove(group);
+            }
             _now = new CssSettings { Protocol = Protocol, Stamp = Guid.NewGuid().ToString("N"), Groups = groups };
             if (groups.Count == 0) Log.Line("no settings files in " + Folder + ", so every player keeps their own settings.");
             else Log.Line((first ? "players get " : "changed, players now get ") + groups.Sum(g => g.Keys.Count) + " settings of " + groups.Count + " mods from this server.");

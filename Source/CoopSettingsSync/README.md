@@ -5,7 +5,7 @@ own launcher.
 
 | | |
 |---|---|
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Settings it can set | everything in Mod Options (Mod Configuration Menu v5), and Useful Companions 0.5.5 |
@@ -41,7 +41,8 @@ Only the files you put there are enforced. To leave a single setting to the play
   that works there. From 1.0.1 on, mods that do run there use the same files, and not the settings saved on the hosting PC.
 - Xorberax Coop Compat (from 1.0.3), Coop Server Mod Runner (1.0.1), Bellum Civile Coop Compat (1.18.3) and Useful Companions
   Coop Compat read this folder themselves, so one copy of each file is enough. They need a server restart after a change.
-  Players get the Xorberax rules from Xorberax Coop Compat.
+  Players get the rules of banks, scholars, training and work from Xorberax Coop Compat. From 1.0.2 on the battle settings in the
+  same file, such as Deadly Combat and Cut Through, are sent from here. Its camera settings stay each player's own.
 - A few mods only read a setting when the game starts. The log names settings whose author marks them that way.
 - Mods with their own settings files, such as RTS Camera, are not covered.
 - It keeps honest players in line. It is no protection against a modified game.
@@ -60,7 +61,7 @@ decide again, so its on/off settings count without a restart.
 
 ## Testing so far
 
-38 automated checks pass with the real Heal on Kill, ForgeMaster, Useful Companions, Mod Configuration Menu and Coop files,
+41 automated checks pass with the real Heal on Kill, ForgeMaster, Useful Companions, Mod Configuration Menu and Coop files,
 plus a test that starts the module in the game's own order on .NET and Mono. The connection and the campaign are simulated.
 In a real session a changed setting jumped back and the player was told why.
 

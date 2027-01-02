@@ -1,8 +1,9 @@
-Xorberax Coop Compat 1.0.3
+Xorberax Coop Compat 1.0.4
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Xorberax's Legacy 1.0.8.8.
 
 Makes the banks, scholars, troop training and honest work of Xorberax's Legacy work in co-op.
-It has passed automated tests but has not been played in a real session yet. Back up the server's save first.
+Since 1.0.4 it also fixes two bugs of its battle parts, see BATTLES below.
+Banks, loans, interest, scholars, training and honest work are confirmed on a real server. The battle fixes aren't yet. Back up the server's save first.
 
 INSTALL
 1. Stop the server and close the game.
@@ -10,6 +11,12 @@ INSTALL
    folder on every player's PC. Turn it on everywhere, below Coop and Xorberax's Legacy.
    Leave Xorberax's Legacy in the server's mod list as it is. The server skips its code, which is right.
 3. On every PC, turn the four features back on in the mod's settings and restart the game.
+
+BATTLES (new in 1.0.4)
+- Deadly Combat killed other players' soldiers only on your own screen. On their PC, or the battle host's, they fought on.
+  Now the PC that runs the soldier does the killing, so everybody sees the same.
+- The shoulder camera could leave a dead soldier standing, unkillable, until the end of the battle. Fixed.
+- Bleeding only starts from hits by soldiers of the same PC as the victim.
 
 SETTINGS
 The server's settings count for everybody. Copy

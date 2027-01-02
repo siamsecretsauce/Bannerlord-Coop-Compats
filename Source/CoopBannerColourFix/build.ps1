@@ -10,6 +10,7 @@ $name = 'CoopBannerColourFix'
 $needed = @(
     (Join-Path $net 'csc.exe'), (Join-Path $net 'netstandard.dll'),
     (Join-Path $GameBin 'TaleWorlds.Core.dll'), (Join-Path $GameBin 'TaleWorlds.MountAndBlade.dll'),
+    (Join-Path $GameBin 'TaleWorlds.CampaignSystem.dll'), (Join-Path $GameBin 'TaleWorlds.Library.dll'), (Join-Path $GameBin 'TaleWorlds.ObjectSystem.dll'),
     (Join-Path $CoopBin '0Harmony.dll')
 )
 foreach ($file in $needed) { if (-not (Test-Path -LiteralPath $file)) { throw "Not found: $file" } }
@@ -21,12 +22,11 @@ New-Item -ItemType Directory -Force -Path $client, $server | Out-Null
 $dll = Join-Path $client "$name.dll"
 
 $arguments = @('/nologo', '/target:library', '/optimize+', "/out:$dll")
-foreach ($file in $needed[1..4]) { $arguments += "/reference:$file" }
+foreach ($file in $needed[1..7]) { $arguments += "/reference:$file" }
 $arguments += (Join-Path $PSScriptRoot 'src\*.cs')
 & $needed[0] $arguments
 if ($LASTEXITCODE -ne 0) { throw 'The build failed.' }
 
 Copy-Item -LiteralPath $dll -Destination $server -Force
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'module\SubModule.xml') -Destination $module -Force
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'module\README.txt') -Destination $module -Force
+Copy-Item -Path (Join-Path $PSScriptRoot 'module\*') -Destination $module -Recurse -Force
 Write-Host "Built: $module"

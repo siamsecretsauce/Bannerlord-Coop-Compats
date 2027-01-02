@@ -133,6 +133,125 @@ static class Tests
         finally { Directory.Delete(shared, true); }
     }
 
+    // ---- battles: the game's own Mission.RegisterBlow, Coop's own patch on Agent.RegisterBlow and the mod's own mission logic ----
+
+    static class Soldiers
+    {
+        internal static readonly Dictionary<TaleWorlds.MountAndBlade.Agent, AgentControllerType> Who = new();
+        internal static readonly List<TaleWorlds.MountAndBlade.Agent> KilledByMod = new(), HitHere = new();
+        public static bool Controller(TaleWorlds.MountAndBlade.Agent __instance, ref AgentControllerType __result) { Who.TryGetValue(__instance, out __result); return false; }
+        public static bool Human(ref bool __result) { __result = true; return false; }
+        public static bool Nobody(ref TaleWorlds.MountAndBlade.Agent __result) { __result = null; return false; }
+        public static bool Die(TaleWorlds.MountAndBlade.Agent __instance) { KilledByMod.Add(__instance); return false; }
+        public static bool Hit(TaleWorlds.MountAndBlade.Agent __instance) { HitHere.Add(__instance); return false; }
+        public static bool Nothing() => false;
+    }
+
+    static void Battle()
+    {
+        var mission = typeof(TaleWorlds.MountAndBlade.Mission);
+        var agent = typeof(TaleWorlds.MountAndBlade.Agent);
+        var stage = new Harmony("stage");
+        HarmonyMethod Mine(string name) => new(typeof(Soldiers), name);
+        // The engine's list of animations.
+        stage.Patch(AccessTools.Method(AccessTools.TypeByName("TaleWorlds.MountAndBlade.MBAnimation"), "GetActionCodeWithName"), Mine("Nothing"));
+        stage.Patch(AccessTools.PropertyGetter(agent, "Controller"), Mine("Controller"));
+        stage.Patch(AccessTools.PropertyGetter(agent, "IsHuman"), Mine("Human"));
+        stage.Patch(AccessTools.PropertyGetter(agent, "RiderAgent"), Mine("Nobody"));
+        stage.Patch(AccessTools.Method(agent, "Die"), Mine("Die"));
+        stage.Patch(AccessTools.Method(mission, "PrintAttackCollisionResults"), Mine("Nothing"));
+        stage.Patch(AccessTools.Method(mission, "FindAgentWithIndex"), Mine("Nobody"));
+        var intercept = AccessTools.TypeByName("GameInterface.Services.MapEvents.Patches.BattleBlowInterceptPatch");
+        stage.Patch(AccessTools.Method(intercept, "PlaySuppressedHitSound"), Mine("Nothing"));
+        stage.Patch(AccessTools.Method(agent, "RegisterBlow"), Mine("Hit"));
+        stage.CreateClassProcessor(intercept).Patch();
+        // Coop's patch decides first, as its own prefix would in the game.
+        stage.Unpatch(AccessTools.Method(agent, "RegisterBlow"), AccessTools.Method(typeof(Soldiers), "Hit"));
+        stage.Patch(AccessTools.Method(agent, "RegisterBlow"), new HarmonyMethod(typeof(Soldiers), "Hit") { priority = Priority.Last });
+
+        object Blank(Type type) => System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(type);
+        var here = (TaleWorlds.MountAndBlade.Mission)Blank(mission);
+        AccessTools.GetDeclaredFields(mission).First(f => f.IsStatic && f.FieldType == mission).SetValue(null, here);
+        var deadlyType = _mod.GetType("XorberaxLegacy.Logic.DeadlyCombatMissionLogic", true);
+        var deadly = Activator.CreateInstance(deadlyType);
+        var behaviours = Activator.CreateInstance(AccessTools.Property(mission, "MissionBehaviors").PropertyType);
+        ((System.Collections.IList)behaviours).Add(deadly);
+        World.Set(here, "MissionBehaviors", behaviours);
+        World.Set(deadly, "<Mission>k__BackingField", here);
+        object settings = deadlyType.GetField("_settings", AccessTools.all).GetValue(null);
+        settings.GetType().GetProperty("EnableDeadlyCombatMod").SetValue(settings, true);
+        settings.GetType().GetProperty("PercentageOfDamageRequiredToKillUnit").SetValue(settings, 0.75f);
+
+        TaleWorlds.MountAndBlade.Agent Soldier(AgentControllerType who)
+        {
+            var made = (TaleWorlds.MountAndBlade.Agent)Blank(agent);
+            World.Set(made, "HealthLimit", 100f);
+            World.Set(made, "_health", 100f);
+            Soldiers.Who[made] = who;
+            return made;
+        }
+        var routed = new List<object>();
+        Common.Messaging.MessageBroker.Instance.Subscribe<GameInterface.Services.MapEvents.Messages.BattlePuppetHit>(p => routed.Add(p.What));
+        Ok(!Harmony.GetAllPatchedMethods().Any(m => m.DeclaringType == mission && Harmony.GetPatchInfo(m).Owners.Contains("coop.xorberaxcoopcompat")), "nothing that calls Agent.RegisterBlow is patched, so Coop keeps seeing every hit");
+        void Strike(TaleWorlds.MountAndBlade.Agent victim, int damage, TaleWorlds.MountAndBlade.BoneBodyPartType part = TaleWorlds.MountAndBlade.BoneBodyPartType.Chest, int armour = 0)
+        {
+            Soldiers.KilledByMod.Clear(); Soldiers.HitHere.Clear(); routed.Clear();
+            object data = default(TaleWorlds.MountAndBlade.AttackCollisionData);
+            foreach (var (name, value) in new (string, object)[] { ("_isColliderAgent", true), ("VictimHitBodyPart", part) })
+                (AccessTools.Field(data.GetType(), name) ?? AccessTools.Field(data.GetType(), "<" + name + ">k__BackingField")).SetValue(data, value);
+            var blow = new TaleWorlds.MountAndBlade.Blow(7) { InflictedDamage = damage, AbsorbedByArmor = armour };
+            AccessTools.Method(mission, "RegisterBlow").Invoke(here, new object[] { Soldier(AgentControllerType.AI), victim, null, blow, data, default(TaleWorlds.MountAndBlade.MissionWeapon), default(TaleWorlds.MountAndBlade.CombatLogData) }.Select((a, i) => i == 2 ? System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(AccessTools.Method(mission, "RegisterBlow").GetParameters()[2].ParameterType) : a).ToArray());
+        }
+        int Damage() => routed.Count == 0 ? 0 : ((TaleWorlds.MountAndBlade.Blow)World.Get(routed[0], "Blow")).InflictedDamage;
+        var gate = typeof(GameInterface.Services.MapEvents.BattleSpawnGate);
+        TaleWorlds.MountAndBlade.Agent mine = Soldier(AgentControllerType.AI), other = Soldier(AgentControllerType.None);
+
+        GameInterface.Services.MapEvents.BattleSpawnGate.BeginBattle("battle");
+        Strike(other, 80);
+        Ok(Soldiers.KilledByMod.Count == 0 && Soldiers.HitHere.Count == 0, "another PC's soldier is never killed here");
+        Ok(routed.Count == 1 && Damage() == 100, "the hit goes to his PC with enough damage to kill (" + Damage() + ")");
+        Strike(other, 60);
+        Ok(Damage() == 60, "a hit below the limit keeps its damage");
+        Strike(other, 80, TaleWorlds.MountAndBlade.BoneBodyPartType.Legs);
+        Ok(Damage() == 80, "so does one that isn't to the head, neck or body");
+        Strike(other, 80, armour: 90);
+        Ok(Damage() == 80, "and one that was mostly stopped by armour");
+        Strike(other, 140);
+        Ok(Damage() == 140, "a harder hit isn't made weaker");
+        Strike(mine, 80);
+        Ok(Soldiers.KilledByMod.SequenceEqual(new[] { mine }) && routed.Count == 0, "this PC's own soldiers still die at once, as in the mod");
+        settings.GetType().GetProperty("EnableDeadlyCombatMod").SetValue(settings, false);
+        Strike(other, 80);
+        Ok(Damage() == 80, "nothing changes when Deadly Combat is off");
+        settings.GetType().GetProperty("EnableDeadlyCombatMod").SetValue(settings, true);
+        GameInterface.Services.MapEvents.BattleSpawnGate.EndBattle();
+        Strike(other, 80);
+        Ok(Soldiers.KilledByMod.Count == 1, "outside of a co-op battle the mod works as always");
+
+        // Without the two patches: what happened before.
+        GameInterface.Services.MapEvents.BattleSpawnGate.BeginBattle("battle");
+        var ours = new Harmony("coop.xorberaxcoopcompat");
+        ours.Unpatch(AccessTools.Method(agent, "RegisterBlow"), HarmonyPatchType.Prefix, "coop.xorberaxcoopcompat");
+        ours.Unpatch(AccessTools.Method(deadlyType, "OnRegisterBlow"), HarmonyPatchType.Prefix, "coop.xorberaxcoopcompat");
+        Strike(other, 80);
+        Ok(Soldiers.KilledByMod.SequenceEqual(new[] { other }) && Damage() == 80, "(without the patch: dead here, 80 damage on his own PC, so he lives on there)");
+        GameInterface.Services.MapEvents.BattleSpawnGate.EndBattle();
+
+        // The camera and a killer who is dead already.
+        var cameraType = _mod.GetType("XorberaxLegacy.Logic.ShoulderCameraMissionLogic", true);
+        var camera = Activator.CreateInstance(cameraType);
+        var onHit = AccessTools.Method(cameraType, "OnAgentHit");
+        object[] hit = { mine, null, default(TaleWorlds.MountAndBlade.MissionWeapon), new TaleWorlds.MountAndBlade.Blow(-1), default(TaleWorlds.MountAndBlade.AttackCollisionData) };
+        string error = null;
+        try { onHit.Invoke(camera, hit); } catch (TargetInvocationException e) { error = e.InnerException.GetType().Name; }
+        Ok(error == null, "a death without a killer doesn't stop the camera");
+        ours.Unpatch(onHit, HarmonyPatchType.Prefix, "coop.xorberaxcoopcompat");
+        try { onHit.Invoke(camera, hit); } catch (TargetInvocationException e) { error = e.InnerException.GetType().Name; }
+        Ok(error == "NullReferenceException", "(without the patch: " + error + ")");
+        stage.UnpatchAll("stage");
+        AccessTools.GetDeclaredFields(mission).First(f => f.IsStatic && f.FieldType == mission).SetValue(null, null);
+    }
+
     static void NextHour()
     {
         Pass(1);
@@ -170,6 +289,7 @@ static class Tests
             Part("Scholars past midnight", LateScholars);
             Part("Honest work", WorkWays);
             Part("Nine years of interest", NineYears);
+            Part("Battles", Battle);
             Part("Outside of co-op", SinglePlayer);
             Part("Missing parts", MissingParts);
         }

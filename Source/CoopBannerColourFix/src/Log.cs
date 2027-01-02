@@ -19,6 +19,13 @@ namespace CoopBannerColourFix
             Line(text);
         }
 
+        /// <summary>&lt;module&gt;/bin/&lt;platform&gt;/this.dll</summary>
+        internal static string ModuleFolder()
+        {
+            string bin = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            return Path.GetDirectoryName(Path.GetDirectoryName(bin));
+        }
+
         internal static void Line(string text)
         {
             try { Console.WriteLine("[CoopBannerColourFix] " + text); } catch { }
@@ -29,9 +36,7 @@ namespace CoopBannerColourFix
                     if (!_started)
                     {
                         _started = true;
-                        // <module>/bin/<platform>/this.dll
-                        string bin = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                        string file = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(bin)), "CoopBannerColourFix.log");
+                        string file = Path.Combine(ModuleFolder(), "CoopBannerColourFix.log");
                         File.WriteAllText(file, "");
                         _file = file;
                     }
