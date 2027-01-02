@@ -5,7 +5,7 @@ own launcher.
 
 | | |
 |---|---|
-| Version | 1.0.2 |
+| Version | 1.1.0 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Settings it can set | everything in Mod Options (Mod Configuration Menu v5), and Useful Companions 0.5.5 |
@@ -25,13 +25,15 @@ other mod, and it does not change theirs.
    - **Useful Companions:** the whole `UsefulCompanions` folder with its `config.xml`.
 4. Start the server. `CoopSettingsSync.log` in the module's folder lists the files and how many settings it found.
 
-Only the files you put there are enforced. To leave a single setting to the players, delete its line from the file.
+Only the files you put there are enforced, and only the rules in them. Matters of taste stay each player's own: cameras, messages, sounds, effects and
+graphics. `Settings\PersonalSettings.txt` lists them. Add or delete names there as you like. For a mod that isn't in the list, everything in
+its file is the same for everyone until you add a line for it.
 
 ## What players notice
 
 - A joining player gets the settings before the world is loaded, so nobody has to copy files or restart.
 - A message in the world names the mods whose settings come from the server.
-- A setting changed in Mod Options jumps back within two seconds.
+- A rule changed in Mod Options jumps back within two seconds.
 - After leaving, every player has their own settings again. Their files are not replaced.
 - When the host saves a file on the server, everyone gets the new values within a few seconds.
 
@@ -42,7 +44,7 @@ Only the files you put there are enforced. To leave a single setting to the play
 - Xorberax Coop Compat (from 1.0.3), Coop Server Mod Runner (1.0.1), Bellum Civile Coop Compat (1.18.3) and Useful Companions
   Coop Compat read this folder themselves, so one copy of each file is enough. They need a server restart after a change.
   Players get the rules of banks, scholars, training and work from Xorberax Coop Compat. From 1.0.2 on the battle settings in the
-  same file, such as Deadly Combat and Cut Through, are sent from here. Its camera settings stay each player's own.
+  same file, such as Deadly Combat and Cut Through, are sent from here.
 - A few mods only read a setting when the game starts. The log names settings whose author marks them that way.
 - Mods with their own settings files, such as RTS Camera, are not covered.
 - It keeps honest players in line. It is no protection against a modified game.

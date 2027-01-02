@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+    <Name value="ForgeMaster Coop Compat"/>
+    <Id value="ForgeMasterCoopCompat"/>
+    <Version value="v1.0.0"/>
+    <ModuleType value="Community"/>
+    <Official value="false"/>
+    <DefaultModule value="false"/>
+    <SingleplayerModule value="true"/>
+    <MultiplayerModule value="false"/>
+    <DependedModules/>
+    <DependedModuleMetadatas>
+        <DependedModuleMetadata id="Coop" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="ForgeMaster" order="LoadBeforeThis" optional="true"/>
+    </DependedModuleMetadatas>
+    <SubModules>
+        <!-- No tags on purpose: the same code runs on the server and on every player's PC. -->
+        <SubModule>
+            <Name value="ForgeMaster Coop Compat"/>
+            <DLLName value="ForgeMasterCoopCompat.dll"/>
+            <SubModuleClassType value="ForgeMasterCoopCompat.SubModule"/>
+            <Tags/>
+        </SubModule>
+    </SubModules>
+    <Xmls/>
+</Module>

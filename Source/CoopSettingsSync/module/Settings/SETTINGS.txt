@@ -6,8 +6,8 @@ Copy files from this folder of the PC where you chose the settings:
    Most mods:          the mod's .json file, for example Global\HoK\HealOnKill_v1.json. Keep the file's name.
    Useful Companions:  the whole UsefulCompanions folder, so that UsefulCompanions\config.xml is in here.
 
-Subfolders don't matter, so you can also copy everything in ModSettings. Then every setting is the same for everyone,
-also matters of taste such as camera or chat messages. To leave a single setting to the players, delete its line from the
-.json file (and the comma before it, if it was the last one).
+Subfolders don't matter, so you can also copy everything in ModSettings. Every rule is then the same for everyone. Cameras,
+messages, sounds, effects and graphics stay each player's own: PersonalSettings.txt lists them. For a mod that isn't in that list,
+add a line, or everything in its file is the same for everyone.
 
 A saved file reaches everyone within a few seconds, without a restart.
