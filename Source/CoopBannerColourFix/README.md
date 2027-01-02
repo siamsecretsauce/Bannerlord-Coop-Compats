@@ -114,10 +114,10 @@ rules a kingdom in an existing world had no problems, also when other players ch
 
 **In game, before 1.2.1:** a ruler edited the banner of a player kingdom, and everyone else's colours changed. That is what 1.2.1 fixes.
 
-**In game, version 1.2.1:** the ruler's edit no longer changes the other players' banners, also after a relog and a server restart. Getting the
-colours back after leaving a kingdom (1.2.0) hasn't been confirmed in game yet.
+**In game, version 1.2.1:** the ruler's edit no longer changes the other players' banners, also after a relog and a server restart. A player who
+left a kingdom had their own banner again.
 
-**Automated:** 114 checks, plus 2 for missing game or Coop parts. They run the game's clan, kingdom and banner code,
+**Automated:** 140 checks, plus 2 for missing game or Coop parts. They run the game's clan, kingdom and banner code,
 Harmony, and Coop's message broker, `PlayerBannerHandler`, leader check, empty banner repair and
 `ClanKingdomBannerPatch`. Of the 44 kingdom checks, 30 fail with 1.0.0. The network, player lookup, save file and map
 screen are stand-ins. Founding runs the game's kingdom setup and clan code, but not the whole `CreateKingdom` call, and
@@ -128,6 +128,9 @@ and causes 1 and 2 are still in the code. The module has not been run against it
 
 ## Known limits
 
+- **A detailed banner can look broken in a kingdom, as if its layers had changed size.** They haven't: the game paints every layer above the
+  background in one colour. Layers that were the background's colour, to cut out details or hide parts, then show up and cover the rest. The
+  game and Coop do this without this module too. `KeepOwnColoursInKingdom = true` avoids it.
 - Joining someone else's kingdom still repaints the clan's banner, as in the normal game. It can be edited again after that.
 - When a ruler edits their banner, computer clans in that kingdom still get its two colours, as Coop does it.
 - A player clan that wears the kingdom's old colours keeps those when the ruler picks new ones, until its leader edits the banner. If it
