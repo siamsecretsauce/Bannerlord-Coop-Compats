@@ -9,6 +9,7 @@ using Common.Serialization;
 using CoopSettingsSync.Net;
 using GameInterface;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.Core;
 using TaleWorlds.Library;
 
 namespace CoopSettingsSync
@@ -79,7 +80,7 @@ namespace CoopSettingsSync
             if (network == null) return;
 
             // Until there is an answer, and once more in the world: a change made while the world was loading doesn't reach a joining player.
-            bool inWorld = Campaign.Current != null && Hero.MainHero != null;
+            bool inWorld = InWorld;
             if ((_settings == null || inWorld && !_asked) && now >= _nextAsk)
             {
                 _nextAsk = now + 2;
@@ -90,6 +91,17 @@ namespace CoopSettingsSync
             _nextKeep = now + 2;
             Keep(true);
             if (inWorld && !_told) Tell();
+        }
+
+        /// <summary>Not Hero.MainHero: while a player joins there is a campaign but no character yet, and then the game throws for it.</summary>
+        private static bool InWorld
+        {
+            get
+            {
+                if (Campaign.Current == null || Game.Current == null) return false;
+                var player = Game.Current.PlayerTroop as CharacterObject;
+                return player != null && player.HeroObject != null;
+            }
         }
 
         internal static void Apply(CssSettings settings)
@@ -184,6 +196,7 @@ namespace CoopSettingsSync
         {
             _told = true;
             List<Held> here = _held.Where(h => h.Target != null).ToList();
+            if (_held.Count == 0) Say("Coop Settings Sync: this server has no settings files, so everyone plays with their own settings.");
             if (here.Count == 0) return;
             Say("Settings from the server: " + string.Join(", ", here.Select(h => h.Target.Name).ToArray()) + ".");
             foreach (Held held in here.Where(h => h.Todo != null)) Say(held.Target.Name + ": please " + held.Todo + " to make all of the server's settings count.");

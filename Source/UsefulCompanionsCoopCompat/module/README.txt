@@ -1,5 +1,8 @@
-Useful Companions Coop Compat 1.0.1
+Useful Companions Coop Compat 1.0.2
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Useful Companions 0.5.5.
+
+NEW IN 1.0.2
+A world that took long to load while you joined could switch this module off on your PC until the game was restarted. Fixed.
 
 Makes the quartermaster of Useful Companions buy food in co-op, and brings back most of what the mod does every day.
 It has passed automated tests and loads on a real server. Its features are not confirmed in a real session yet. Back up the server's save first.

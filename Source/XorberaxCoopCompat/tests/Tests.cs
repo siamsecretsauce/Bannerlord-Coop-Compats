@@ -430,6 +430,13 @@ static class Tests
         int gold = _anna.Gold;
         On(Pc);
         Ok(!Door(_danustica).Item1, "closed while nothing is known: " + Door(_danustica).Item2);
+        // Joining: there is a campaign already, but no character yet. The game throws for Hero.MainHero then.
+        object character = Game.Current.PlayerTroop;
+        World.Set(Game.Current, "PlayerTroop", null);
+        int thrown = 0;
+        for (int i = 0; i < 100; i++) { _seconds += 1; try { Client.Tick(); } catch (NullReferenceException) { thrown++; } }
+        World.Set(Game.Current, "PlayerTroop", character);
+        Ok(Client.Broken == null && thrown == 0 && Pc.Outbox.Count == 0, "a slow join without a character yet breaks nothing");
         for (int i = 0; i < 30; i++) { _seconds += 1; Client.Tick(); Pc.Outbox.Clear(); }
         Ok(!Door(_danustica).Item1 && Door(_danustica).Item2.Contains("needs"), "then says why: " + Door(_danustica).Item2);
         Mod(_bank, "TryOpenBankAccountAtSettlement", _danustica);

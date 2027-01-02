@@ -7,7 +7,7 @@ after a relog.
 
 | | |
 |---|---|
-| Version | 1.0.4 |
+| Version | 1.0.5 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Xorberax's Legacy | 1.0.8.8 |
@@ -148,7 +148,7 @@ Coop is there. Without Coop the second DLL is never loaded.
 
 ## Automated tests
 
-188 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
+189 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
 
 - **Real:** the game's heroes, towns, rosters, gold, crime, renown and war code and its save system; Harmony; Xorberax's
   Legacy; Coop's player registry, crime service, message broker, serializer, packet handler, and its patches on gold,

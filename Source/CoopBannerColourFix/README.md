@@ -113,7 +113,9 @@ rules a kingdom in an existing world had no problems, also when other players ch
 **In game, version 1.1.1:** a player who left a kingdom lost the banner's colours. That is what 1.2.0 fixes.
 
 **In game, before 1.2.1:** a ruler edited the banner of a player kingdom, and everyone else's colours changed. That is what 1.2.1 fixes.
-Neither fix has been confirmed in game yet.
+
+**In game, version 1.2.1:** the ruler's edit no longer changes the other players' banners, also after a relog and a server restart. Getting the
+colours back after leaving a kingdom (1.2.0) hasn't been confirmed in game yet.
 
 **Automated:** 114 checks, plus 2 for missing game or Coop parts. They run the game's clan, kingdom and banner code,
 Harmony, and Coop's message broker, `PlayerBannerHandler`, leader check, empty banner repair and

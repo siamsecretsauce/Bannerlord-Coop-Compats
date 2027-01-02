@@ -3,8 +3,8 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Common;
 
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 [assembly: AssemblyTitle("Coop Settings Sync")]
 [assembly: AssemblyProduct("Coop Settings Sync")]
 [assembly: AssemblyCompany("siamsecretsauce")]
@@ -18,6 +18,7 @@ namespace CoopSettingsSync
     internal static class Entry
     {
         private static int _errors;
+        private static DateTime _rest;
 
         private static readonly bool ServerFolder = string.Equals(System.IO.Path.GetFileName(Log.BinFolder()), "Win64_Shipping_Server", StringComparison.OrdinalIgnoreCase);
 
@@ -25,7 +26,9 @@ namespace CoopSettingsSync
 
         internal static void Tick()
         {
-            if (_errors < 20) Guard(ServerFolder ? (Action)TickServer : TickClient);
+            // Never for good: an error that lasts as long as a world loads once switched the rules off until the game was restarted.
+            if (_errors >= 20 && DateTime.UtcNow < _rest) return;
+            Guard(ServerFolder ? (Action)TickServer : TickClient);
         }
 
         internal static void Stop() { if (!ServerFolder) Guard(StopClient); }
@@ -38,10 +41,11 @@ namespace CoopSettingsSync
 
         private static void Guard(Action action)
         {
-            try { action(); }
+            try { action(); _errors = 0; }
             catch (Exception e)
             {
                 _errors++;
+                _rest = DateTime.UtcNow.AddSeconds(5);
                 Log.Once(e.GetType().Name + e.Message, "an error: " + e);
             }
         }

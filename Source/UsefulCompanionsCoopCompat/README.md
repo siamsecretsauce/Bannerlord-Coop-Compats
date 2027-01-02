@@ -5,7 +5,7 @@ mod does by itself.
 
 | | |
 |---|---|
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Useful Companions | 0.5.5 (module id `UsefullCompanions`) |
@@ -90,7 +90,7 @@ without the module.
 
 ## Testing so far
 
-144 automated checks pass with the real Useful Companions and Coop files. They cover the shopping rules, 20,000 random
+145 automated checks pass with the real Useful Companions and Coop files. They cover the shopping rules, 20,000 random
 markets, two players, repeated and forged requests, errors halfway, saving and rejoining, and the mod in single player. More
 tests start the module in the game's own order on .NET and Mono, also with a missing DLL and a Coop version that doesn't fit.
 The connection and the campaign are simulated. On a real server the quartermaster buys food for several players. The other features are not confirmed yet.
