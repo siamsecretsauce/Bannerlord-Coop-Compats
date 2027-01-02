@@ -14,13 +14,14 @@ Last updated: 2 January 2027. Bannerlord 1.5.7, Bannerlord Coop 0.1.9.
 
 - [x] No stalls or crashes on the server and on the player's PC: 5 battles with one player, up to about 1000 men and horses
 - [x] Gore shows on your own screen: blood, death animations and split heads, in a custom battle and on the server
-- [ ] A long battle runs smoothly with "Test mode: every cut happens" off. With it on, a large battle got slow
+- [x] Large battles run smoothly with the "Realistic" preset, together with Raise your Banner: about 400 and more than 1000 soldiers. With "Test mode: every cut happens" a large battle got slow
 - [ ] Two players see the same limb come off the same man
 - [x] The mod's settings come from the server (`CleaveDismemberment_v1.json` in Coop Settings Sync)
 
 ### Raise your Banner Coop Compat 1.1.1
 
-- [x] The server starts and battles run with one player. The `Assets` folder of Raise your Banner had to be deleted on the server (not on the PCs)
+- [x] Field battles with about 400 and more than 1000 soldiers run without problems or slowdowns, together with Cleave Dismemberment (one player)
+- [x] The server starts. The `Assets` folder of Raise your Banner had to be deleted on the server (not on the PCs)
 - [ ] Bearers move, follow orders and can be killed, by you and by others
 - [ ] Two players see the same bearers with the same banners
 - [ ] Reinforcements bring bearers who hold their banner up
