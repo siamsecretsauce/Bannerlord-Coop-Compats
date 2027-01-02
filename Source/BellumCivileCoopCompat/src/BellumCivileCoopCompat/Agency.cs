@@ -65,6 +65,7 @@ namespace BellumCivileCoopCompat
             Listen("echo", args => { });
             Listen("notice", args => { if (args.Length > 0) SubModule.Tell(args[0]); });
             AsPlayer.Resolve();
+            if (!File.Exists(NetPath())) SubModule.Log("ERROR: " + NetAssembly + " is missing, so players can't vote, answer offers or use Bellum's buttons. Copy the whole module folder again, and look whether your antivirus removed the file.");
             SubModule.Log("Agency: player agency is " + (File.Exists(NetPath()) ? "ready to load with Coop" : "off (no " + NetAssembly + ")") + "; "
                 + (AsPlayer.Available ? "the server can act as a player." : "the server cannot act as a player in this Coop."));
         }

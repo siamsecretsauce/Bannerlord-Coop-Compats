@@ -4,7 +4,7 @@ Makes [Bellum Civile](https://www.nexusmods.com/mountandblade2bannerlord/mods/10
 
 | | Version |
 |---|---|
-| This module | 1.18.1 |
+| This module | 1.18.2 |
 | Bellum Civile | 1.5.10 only |
 | Bannerlord | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
@@ -82,7 +82,7 @@ When something goes wrong, keep `BellumCoopCompat.log` from the server and the P
 
 Go back to the save from before the first start. A world that has run with Bellum loses all of Bellum's data at the first save without it. Realms and houses that Bellum founded stay, and nobody has tested how such a world goes on.
 
-To protect the world, the server refuses to open it when Bellum can't start. The log names the file to delete if you want to go on without Bellum anyway.
+If a save holds Bellum's data and Bellum can't start, the server doesn't open it, because the next save would lose that data. New worlds and worlds without Bellum always open. To go on without Bellum for good, turn this module off.
 
 ## Build and test
 
