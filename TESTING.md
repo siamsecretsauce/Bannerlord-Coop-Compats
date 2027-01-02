@@ -16,7 +16,7 @@ Last updated: 2 January 2027. Bannerlord 1.5.7, Bannerlord Coop 0.1.9.
 - [x] Gore shows on your own screen: blood, death animations and split heads, in a custom battle and on the server
 - [ ] A long battle runs smoothly with "Test mode: every cut happens" off. With it on, a large battle got slow
 - [ ] Two players see the same limb come off the same man
-- [ ] The mod's settings come from the server (`CleaveDismemberment_v1.json` in Coop Settings Sync)
+- [x] The mod's settings come from the server (`CleaveDismemberment_v1.json` in Coop Settings Sync)
 
 ### Raise your Banner Coop Compat 1.1.1
 
@@ -35,7 +35,9 @@ Last updated: 2 January 2027. Bannerlord 1.5.7, Bannerlord Coop 0.1.9.
 ### Coop Reinforcements 1.0.0
 
 - [x] Nearby parties of the AI join a battle that players are fighting, also while it is in progress
-- [ ] They arrive on the right side, and the battle ends normally
+- [x] They arrive on the right side, and the battle ends normally (first battle)
+- [ ] The same in several more battles: always the right side
+- [ ] The parties' troop counts are right afterwards
 
 ### Useful Companions Coop Compat 1.0.2
 
