@@ -61,7 +61,7 @@ decide again, so its on/off settings count without a restart.
 
 35 automated checks pass with the real Heal on Kill, ForgeMaster, Useful Companions, Mod Configuration Menu and Coop files,
 plus a test that starts the module in the game's own order on .NET and Mono. The connection and the campaign are simulated.
-It has not been tried in a real session yet.
+In a real session the server's settings were enforced, as far as tested.
 
 ## Build
 
