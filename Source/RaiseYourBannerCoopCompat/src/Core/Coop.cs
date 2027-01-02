@@ -15,6 +15,7 @@ namespace RaiseYourBannerCoopCompat
         private static MethodInfo _resolve, _id;
         private static ConstructorInfo _origin;
         private static PropertyInfo _party, _partyId;
+        private static Type _scope;
 
         /// <summary>The name that is missing, or null.</summary>
         internal static string Find()
@@ -34,6 +35,7 @@ namespace RaiseYourBannerCoopCompat
             MethodInfo resolve = provider == null ? null : provider.GetMethod("TryResolve", any);
             if (resolve == null || !resolve.IsGenericMethodDefinition) return "ContainerProvider.TryResolve";
             _resolve = resolve.MakeGenericMethod(objects);
+            _scope = coop.GetType("GameInterface.Registry.Auto.TransientEquipmentSyncScope", false);
 
             // Only extra bearers need this. Without it soldiers carry the banners themselves.
             Type origin = coop.GetType("GameInterface.Services.MapEvents.TroopSupply.CoopAgentOrigin", false);
@@ -74,6 +76,12 @@ namespace RaiseYourBannerCoopCompat
             MethodInfo get = property == null || property.PropertyType != typeof(bool) ? null : property.GetGetMethod(true);
             return get == null || !get.IsStatic ? null : (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), get);
         }
+
+        /// <summary>
+        /// Around making a soldier, as Coop does for its copies: his gear is only for this battle. Otherwise Coop takes it for new gear of
+        /// the world and writes an error for every man. Null if this version of Coop has no such thing.
+        /// </summary>
+        internal static IDisposable OnlyForThisBattle() { return _scope == null ? null : Activator.CreateInstance(_scope) as IDisposable; }
 
         internal static bool InBattle { get { return _active(); } }
 

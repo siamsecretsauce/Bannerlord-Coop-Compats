@@ -5,7 +5,7 @@ gets stuck. Both ways of the mod work: extra banner bearers, or soldiers who car
 
 | | |
 |---|---|
-| Version | 1.1.0 |
+| Version | 1.1.1 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Raise your Banner | 17.1.1 |
@@ -53,17 +53,24 @@ That probably explains soldiers who seem stuck or ignore orders. It is not prove
 Unzip `RaiseYourBannerCoopCompat.zip` into the server's `engine\Modules` folder and into `Modules` on every PC. Turn it on everywhere, with
 Raise your Banner, below Coop and that mod. Coop compares module lists, so the server has to list both too.
 
-## Settings
+## Settings: from the server
 
-The module has none. The mod's own settings count, from Mod Options or `config.xml`, read at the start of each battle:
+The module has no settings. It only repairs the mod and follows the mod's own settings, read at the start of each battle. **Let the server
+decide them**, so that the same rules count for everyone. Coop Settings Sync does that:
 
-- **Each player's settings count for the soldiers his PC runs.** That is his own party. The host's PC also runs the enemy and the lords.
-- **Different settings don't break a battle.** Everybody still sees the same weapons and banners. Only spears can look different.
-- For the same rules everywhere, set the same values on every PC. Coop Settings Sync can do that for Mod Options. Each log shows the
-  settings its PC used.
-- **"Spawn Banner Bearers"** (`RYBMode` in `config.xml`) works as in the mod, also if the players choose differently: each player's own
-  party follows his own setting.
-- **"Spawned Banner Bearers Do Not Attack"** works too, also after another PC has taken over a bearer.
+1. On the server, put `RaiseYourBanner_MCM.json` into `CoopSettingsSync\Settings`. It is in
+   `Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\RaiseYourBanner` on the PC where you chose the settings.
+   [RaiseYourBanner_MCM.json](RaiseYourBanner_MCM.json) has the mod's defaults.
+2. Every player gets them when joining. A change in Mod Options jumps back. After leaving, everyone has his own again.
+
+This was tested with the mod's real settings and Coop Settings Sync 1.1.1. Without it, each PC uses its own settings for the soldiers it runs.
+That breaks nothing, but the sides then follow different rules.
+
+| Setting | In `RaiseYourBanner_MCM.json` | |
+|---|---|---|
+| Spawn Banner Bearers | `RYBMode` | on: extra bearers. Off: soldiers carry the banners, and nobody is added |
+| Spawned Banner Bearers Do Not Attack | `SpawnedBearerNoAttack` | also after another PC has taken over a bearer |
+| Banner Drop Percentage | `DropPercentage` | does nothing in co-op |
 
 ## Known limits
 
@@ -75,7 +82,7 @@ The module has none. The mod's own settings count, from Mod Options or `config.x
 - Near the largest number of soldiers that the game can take, soldiers carry the banners themselves, as in the mod.
 - No torches from Raise your Torch, and no bandits with torches. At night the normal banner ratios count.
 - With "Spawn Banner Bearers" off, bearers have their banner already while you deploy. The game prefers such a man when it picks a formation's own banner bearer.
-- The mod's link to PocColor is used but not tested, and neither are settings from Mod Options. The tests read `config.xml`.
+- The mod's link to PocColor is used but not tested.
 
 ## Automated tests
 

@@ -6,8 +6,8 @@ using System.Runtime.CompilerServices;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 [assembly: AssemblyTitle("Raise your Banner Coop Compat")]
 [assembly: AssemblyProduct("Raise your Banner Coop Compat")]
 [assembly: AssemblyCompany("siamsecretsauce")]

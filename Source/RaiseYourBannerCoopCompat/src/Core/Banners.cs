@@ -148,13 +148,14 @@ namespace RaiseYourBannerCoopCompat
             Agent bearer;
             _for = man;
             _forBanner = banner;
-            try { bearer = Mission.SpawnAgent(like); }
+            try { using (Coop.OnlyForThisBattle()) bearer = Mission.SpawnAgent(like); }
             finally { _for = null; _forBanner = null; }
             if (bearer == null) return;
             _added++;
-            if (!_running && man.Formation != null && bearer.Formation == man.Formation) man.Formation.SwitchUnitLocations(man, bearer);
-            bearer.SetWatchState(Agent.WatchState.Alarmed);
             KeepPeace(bearer);
+            bearer.SetWatchState(Agent.WatchState.Alarmed);
+            // To the front, as the mod does at the start.
+            if (!_running && man.Formation != null && bearer.Formation == man.Formation) man.Formation.SwitchUnitLocations(man, bearer);
         }
 
         private void ArmExtra(Agent bearer)

@@ -1,4 +1,4 @@
-Raise your Banner Coop Compat 1.1.0
+Raise your Banner Coop Compat 1.1.1
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Raise your Banner 17.1.1.
 
 Makes Raise your Banner work in co-op battles. All players see the same bearers with the same banners, and nobody gets stuck.
@@ -14,10 +14,12 @@ IN A CO-OP BATTLE
   after it. They can be killed.
 - "Spawn Banner Bearers" off: some of your soldiers become bearers. They fight with a sword.
 - The ratios are chances. With 1 in 17, a group of 17 can have none or two.
-- Each player's settings count for the soldiers his own PC runs. The enemy is run by the host's PC. Different settings do no harm, only
-  banners on spears can then look different. For the same rules everywhere, set the same values in Mod Options or config.xml.
 - "Banner Drop Percentage" does nothing. A fallen bearer drops his banner.
 - No torches from Raise your Torch.
+
+SETTINGS FROM THE SERVER
+This module has none. It follows the mod's own. For the same rules for everyone, put RaiseYourBanner_MCM.json into the Settings folder of
+Coop Settings Sync on the server. It is in Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\RaiseYourBanner.
 
 Single player and custom battles are as without this module.
 

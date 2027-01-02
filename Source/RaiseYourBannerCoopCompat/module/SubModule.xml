@@ -2,7 +2,7 @@
 <Module>
     <Name value="Raise your Banner Coop Compat"/>
     <Id value="RaiseYourBannerCoopCompat"/>
-    <Version value="v1.1.0"/>
+    <Version value="v1.1.1"/>
     <ModuleType value="Community"/>
     <Official value="false"/>
     <DefaultModule value="false"/>
