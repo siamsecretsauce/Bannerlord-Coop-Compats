@@ -201,6 +201,7 @@ namespace XorberaxCoopCompat
                 if (ended == Ask.Train && open == TrainMenu) GameMenu.SwitchToMenu("town_arena");
                 if (ended == Ask.Work && open == WorkMenu) GameMenu.SwitchToMenu("village");
             }
+            if (mine && reply.Kind == Ask.Lecture && reply.Code != Answer.Ok && menu == "scholar") GameMenu.SwitchToMenu("town");
             if (menu == BankMenu) GameMenu.SwitchToMenu(BankMenu);
             else if (first && (menu == "town" || menu == "village")) GameMenu.SwitchToMenu(menu);
         }
@@ -302,6 +303,8 @@ namespace XorberaxCoopCompat
             _pendingSince = Seconds();
             Coop.Network().SendAll(_pending);
         }
+
+        internal static bool InScholarMenu { get { return Menu() == "scholar"; } }
 
         private static string Menu()
         {

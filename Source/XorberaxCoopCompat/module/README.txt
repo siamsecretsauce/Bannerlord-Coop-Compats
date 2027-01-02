@@ -1,9 +1,8 @@
-Xorberax Coop Compat 1.0.1
+Xorberax Coop Compat 1.0.2
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Xorberax's Legacy 1.0.8.8.
 
 Makes the banks, scholars, troop training and honest work of Xorberax's Legacy work in co-op.
 It has passed automated tests but has not been played in a real session yet. Back up the server's save first.
-1.0.1 fixes "could not be loaded due to a missing or conflicting dependency" at the start.
 
 INSTALL
 1. Stop the server and close the game.
@@ -15,8 +14,9 @@ INSTALL
 SETTINGS
 The server's settings count for everybody. Copy
   Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\XorberaxLegacy\XorberaxLegacy.json
-from your PC into a new folder named Settings inside this module's folder on the server. Without it the mod's defaults
-are used. A feature that is off in that file is off for everyone.
+from your PC into a new folder named Settings inside this module's folder on the server. Turn the four features on in the
+mod's settings first. Without the copy, the server uses the same file of the Windows user that runs it, and the mod's
+defaults if there is none. A feature that is off in that file is off for everyone.
 
 If something doesn't work, look at XorberaxCoopCompat.log in this folder, on the server and on the PC.
 

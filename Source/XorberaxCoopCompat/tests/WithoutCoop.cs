@@ -34,6 +34,20 @@ static class WithoutCoop
             Ok(!Harmony.GetAllPatchedMethods().Any(m => m.DeclaringType.Assembly == mod), "the mod is left as it is");
             return failed;
         }
+        if (string.Equals(Path.GetFileName(Path.GetDirectoryName(Environment.GetEnvironmentVariable("MODULE_DLL"))), "Win64_Shipping_Server"))
+        {
+            // The server's part can't start with this Coop: the saved accounts must survive all the same.
+            var starter = new TaleWorlds.CampaignSystem.CampaignGameStarter(null, null);
+            submodule.GetMethod("OnGameStart", Any).Invoke(instance, new object[] { null, starter });
+            var keeper = starter.CampaignBehaviors.SingleOrDefault(b => b.StringId == "XorberaxCoopCompat.LedgerBehavior");
+            Ok(keeper != null, "a server whose part can't start still has a keeper for the accounts");
+            var store = new Store { Loading = true, Value = "saved accounts" };
+            keeper?.SyncData(store);
+            var next = new Store();
+            keeper?.SyncData(next);
+            Ok(next.Value == "saved accounts", "the accounts are saved again as they were");
+            return failed;
+        }
         Ok(Harmony.GetAllPatchedMethods().Count(m => m.DeclaringType.Assembly == mod) > 50, "the module starts");
         Ok((int)settings.GetType().GetProperty("MaxBankBalance").GetValue(settings) == 100000000, "settings can be read");
 
@@ -48,4 +62,13 @@ static class WithoutCoop
         Ok(answer.Item1 != otherVersion, otherVersion ? "the bank is closed: " + answer.Item2 : "the bank is open");
         return failed;
     }
+}
+
+class Store : TaleWorlds.CampaignSystem.IDataStore
+{
+    public string Value;
+    public bool Loading;
+    public bool IsSaving => !Loading;
+    public bool IsLoading => Loading;
+    public bool SyncData<T>(string key, ref T data) { if (Loading) data = (T)(object)Value; else Value = (string)(object)data; return true; }
 }

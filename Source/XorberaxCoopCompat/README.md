@@ -7,7 +7,7 @@ after a relog.
 
 | | |
 |---|---|
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Xorberax's Legacy | 1.0.8.8 |
@@ -23,6 +23,9 @@ first.
 
 **1.0.0 doesn't start.** The game stops with "could not be loaded due to a missing or conflicting dependency", on PCs and on the
 server. 1.0.1 fixes that.
+
+**1.0.2** keeps the accounts in the world's save when the server's part can't start (1.0.1 would have lost them at the next
+save), and fixes a crash and a wrong price when the scholar's menu is open past midnight.
 
 ## Cause
 
@@ -126,7 +129,7 @@ Coop is there. Without Coop the second DLL is never loaded.
 
 ## Automated tests
 
-167 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
+170 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
 
 - **Real:** the game's heroes, towns, rosters, gold, crime, renown and war code and its save system; Harmony; Xorberax's
   Legacy; Coop's player registry, crime service, message broker, serializer, packet handler, and its patches on gold,
@@ -149,7 +152,8 @@ dotnet run --project tests\Tests.csproj -c Release
 ```
 
 `MODULE_DLL` has to be the copy in `Win64_Shipping_Server`, in a folder where files may be written. Add `-- nocoop` or
-`-- othercoop` for the two extra runs, with `MODULE_DLL` set to the copy in `Win64_Shipping_Client`.
+`-- othercoop` for the two extra runs, with `MODULE_DLL` set to the copy in `Win64_Shipping_Client`. `othercoop` with the
+server's copy checks that the accounts are kept.
 
 `tests\loading` starts the module in the game's own order, without Coop's DLLs at first. Run it with
 `dotnet run --project tests\loading\LoadingTests.csproj -c Release`. It also passes on Mono with the files for players' PCs.
