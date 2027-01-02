@@ -407,6 +407,13 @@ static class Tests
         for (int i = 0; i < 20; i++) { _seconds += 1; Client.Tick(); }
         Ok(Pc.Outbox.Count == 0, "nothing is sent while the world is still loading");
         Realm.GameStarted = true;
+        // Joining: there is a campaign already, but no character yet. The game throws for Hero.MainHero then.
+        object character = Game.Current.PlayerTroop;
+        World.Set(Game.Current, "PlayerTroop", null);
+        int thrown = 0;
+        for (int i = 0; i < 100; i++) { _seconds += 1; try { Client.Tick(); } catch (NullReferenceException) { thrown++; } }
+        World.Set(Game.Current, "PlayerTroop", character);
+        Ok(thrown == 0 && Pc.Outbox.Count == 0, "a slow join without a character yet breaks nothing");
         Said.Clear();
         for (int i = 0; i < 40; i++) { _seconds += 1; Client.Tick(); Pc.Outbox.Clear(); }
         Ok(Said.Count == 1 && Said[0].Contains("server doesn't answer"), "the player is told once: " + Said.FirstOrDefault());

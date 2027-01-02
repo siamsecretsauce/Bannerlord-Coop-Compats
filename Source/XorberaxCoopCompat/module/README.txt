@@ -1,5 +1,8 @@
-Xorberax Coop Compat 1.0.4
+Xorberax Coop Compat 1.0.5
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Xorberax's Legacy 1.0.8.8.
+
+NEW IN 1.0.5
+A world that took long to load while you joined could switch this module off on your PC until the game was restarted. Fixed.
 
 Makes the banks, scholars, troop training and honest work of Xorberax's Legacy work in co-op.
 Since 1.0.4 it also fixes two bugs of its battle parts, see BATTLES below.

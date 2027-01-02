@@ -5,7 +5,7 @@ own launcher.
 
 | | |
 |---|---|
-| Version | 1.1.0 |
+| Version | 1.1.1 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Settings it can set | everything in Mod Options (Mod Configuration Menu v5), and Useful Companions 0.5.5 |
@@ -28,6 +28,9 @@ other mod, and it does not change theirs.
 Only the files you put there are enforced, and only the rules in them. Matters of taste stay each player's own: cameras, messages, sounds, effects and
 graphics. `Settings\PersonalSettings.txt` lists them. Add or delete names there as you like. For a mod that isn't in the list, everything in
 its file is the same for everyone until you add a line for it.
+
+**Updating?** Copy the new files over the old ones. If you delete the server's folder first, your settings files go with it, and then nothing is
+enforced. Players are told in the world when a server has no settings files.
 
 ## What players notice
 
@@ -63,9 +66,14 @@ decide again, so its on/off settings count without a restart.
 
 ## Testing so far
 
-41 automated checks pass with the real Heal on Kill, ForgeMaster, Useful Companions, Mod Configuration Menu and Coop files,
+50 automated checks pass with the real Heal on Kill, ForgeMaster, Useful Companions, Mod Configuration Menu and Coop files,
 plus a test that starts the module in the game's own order on .NET and Mono. The connection and the campaign are simulated.
-In a real session a changed setting jumped back and the player was told why.
+In a real session a changed setting jumped back and the player was told why, and a personal setting of 1.1.0 stayed changed.
+
+**Fixed in 1.1.1:** in a later session no rule was enforced any more. While a player joins there is a campaign but no character yet, and the game throws
+when it is asked for one. Every version up to 1.1.0 asked, and switched itself off after 20 errors, which takes about five seconds. The
+server's values were in place by then, but changes were no longer undone. The same is now tested with the game's own code. The fix hasn't been
+confirmed in a real session yet.
 
 ## Build
 

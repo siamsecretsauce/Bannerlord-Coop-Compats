@@ -197,6 +197,7 @@ static class Tests
             Part("Xorberax's file is shared with its compat module", Shared);
             Part("personal settings", Own);
             Part("Joining", Joining);
+            Part("While the world loads", Loading);
             Part("In the world", World);
             Part("The host changes a file", Changes);
             Part("Leaving", Leaving);
@@ -350,6 +351,46 @@ static class Tests
         Ok(added.Contains("UCClanModel") && !added.Contains("UCPartySizeLimitModel"), "the clan limits are in and the party size is out");
         Turn();
         Check("after a few seconds");
+    }
+
+    static void Frames(int count)
+    {
+        ModInformation.IsServer = false;
+        MethodInfo tick = typeof(Client).Assembly.GetType("CoopSettingsSync.Entry", true).GetMethod("Tick", Any);
+        for (int i = 0; i < count; i++) { _seconds += 0.3; tick.Invoke(null, null); }
+        ToServer.Clear();
+    }
+
+    /// <summary>There is a campaign already, but Coop hasn't given the player a character yet. The game throws for Hero.MainHero then.</summary>
+    static void Loading()
+    {
+        Set(typeof(Game), "_current", RuntimeHelpers.GetUninitializedObject(typeof(Game)));
+        Set(typeof(Campaign), "Current", RuntimeHelpers.GetUninitializedObject(typeof(Campaign)));
+        bool throws = false;
+        try { _ = Hero.MainHero; } catch (NullReferenceException) { throws = true; }
+        Ok(throws, "the game throws when it is asked for the player's character now");
+        Set(_heal, "playerHealing", 50);
+        Frames(20);
+        Ok((int)Get(_heal, "playerHealing") == 7, "the settings are kept during loading too");
+        Frames(200);
+        InWorld(true);
+        Frames(20);
+        Set(_heal, "playerHealing", 50);
+        Frames(20);
+        Ok((int)Get(_heal, "playerHealing") == 7, "a minute of loading later, in the world, a change is still undone");
+
+        // Whatever else may go wrong: the module must come back.
+        IContainer session = _session;
+        var broken = new ContainerBuilder();
+        broken.Register<INetwork>(c => throw new InvalidOperationException("made to fail")).As<INetwork>();
+        ContainerProvider.SetContainer(broken.Build());
+        Frames(300);
+        ContainerProvider.SetContainer(session);
+        System.Threading.Thread.Sleep(5200);
+        Frames(60);
+        Ok((int)Get(_heal, "playerHealing") == 7, "after a hundred errors it goes on by itself");
+        InWorld(false);
+        typeof(Client).GetField("_told", Any).SetValue(null, false);
     }
 
     static void World()

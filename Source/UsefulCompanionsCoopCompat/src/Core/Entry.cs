@@ -3,8 +3,8 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using TaleWorlds.CampaignSystem;
 
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
 [assembly: AssemblyProduct("Useful Companions Coop Compat")]
 [assembly: AssemblyCompany("siamsecretsauce")]
 [assembly: AssemblyDescription("Mount & Blade II: Bannerlord module. Source: github.com/siamsecretsauce/Bannerlord-Coop-Compats")]
@@ -37,7 +37,7 @@ namespace UsefulCompanionsCoopCompat
         internal static void Tick()
         {
             if (_tickErrors >= 20 || SubModule.OnServerFolder) return;
-            try { TickPlayerSide(); }
+            try { TickPlayerSide(); _tickErrors = 0; }
             catch (Exception e)
             {
                 if (++_tickErrors == 1) Log.Line("an error while talking to the server: " + e);

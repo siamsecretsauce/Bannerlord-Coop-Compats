@@ -53,6 +53,16 @@ namespace UsefulCompanionsCoopCompat
             _agreed = null;
         }
 
+        /// <summary>Not Hero.MainHero: while a player joins there is a campaign but no character yet, and then the game throws for it.</summary>
+        private static bool NoCharacter
+        {
+            get
+            {
+                var player = Game.Current == null ? null : Game.Current.PlayerTroop as CharacterObject;
+                return player == null || player.HeroObject == null;
+            }
+        }
+
         /// <summary>Called on every frame.</summary>
         internal static void Tick()
         {
@@ -68,7 +78,7 @@ namespace UsefulCompanionsCoopCompat
                 if (network != null) Coop.RegisterMessages();
             }
             // GameStarted: while the world is still loading, the mod fills its dialogue from the save. That is no choice of the player.
-            if (network == null || _campaign == null || _refused || !_campaign.GameStarted || Hero.MainHero == null || _campaign.MainParty == null) return;
+            if (network == null || _campaign == null || _refused || !_campaign.GameStarted || NoCharacter || _campaign.MainParty == null) return;
 
             UccRequest shown = Mod.Orders();
             if (_agreed == null) _agreed = shown;

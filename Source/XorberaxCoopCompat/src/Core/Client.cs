@@ -8,6 +8,7 @@ using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.GameState;
 using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Core;
 using TaleWorlds.Library;
 using XorberaxCoopCompat.Net;
 
@@ -92,6 +93,16 @@ namespace XorberaxCoopCompat
             Rules = null;
         }
 
+        /// <summary>Not Hero.MainHero: while a player joins there is a campaign but no character yet, and then the game throws for it.</summary>
+        private static bool NoCharacter
+        {
+            get
+            {
+                var player = Game.Current == null ? null : Game.Current.PlayerTroop as CharacterObject;
+                return player == null || player.HeroObject == null;
+            }
+        }
+
         /// <summary>Called on every frame.</summary>
         internal static void Tick()
         {
@@ -106,7 +117,7 @@ namespace XorberaxCoopCompat
                 _campaign = Campaign.Current;
                 if (network != null) Coop.RegisterMessages();
             }
-            if (network == null || _campaign == null || Broken != null || Hero.MainHero == null || MobilePartyMissing()) return;
+            if (network == null || _campaign == null || Broken != null || NoCharacter || MobilePartyMissing()) return;
 
             if (_pending != null && now - _pendingSince > AnswerSeconds)
             {

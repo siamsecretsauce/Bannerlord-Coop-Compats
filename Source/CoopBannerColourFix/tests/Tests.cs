@@ -792,6 +792,19 @@ static class Tests
             Move(srv, "Player1", null, p1, p2);
             Ok(Everywhere("Player1", Huge, srv, p1, p2), "and stays as it is when the clan leaves");
 
+            // Sizes, places and angles. Every angle a code can have, and a design whose layers hide each other.
+            string Geometry(string code) { var n = code.Split('.'); return string.Join(".", n.Where((_, i) => i % 10 != 1 && i % 10 != 2)); }
+            string tower = "11.12.12.4000.4000.764.764.1.0.0.306.40.16.720.720.764.771.0.0.45.306.40.16.720.720.764.771.0.1.315.505.12.12.190.300.764.727.0.0.0.327.15.16.360.360.764.713.0.0.0.510.40.16.560.150.764.1050.0.0.0.340.15.16.180.180.764.450.0.0.0";
+            foreach (string design in new[] { tower }.Concat(Enumerable.Range(0, 12).Select(r => $"11.5.5.1528.1528.764.764.1.0.0." + string.Join(".", Enumerable.Range(r * 30, 30).Select(x => $"{100 + x % 30}.{6 + x % 9}.{6 + x % 9}.{37 + x * 3}.{611 - x}.{301 + x}.{1207 - x}.{x % 2}.{x / 2 % 2}.{x}")))))
+            {
+                (srv, p1, p2) = World(design);
+                Move(srv, "Player1", "ka", p1, p2);
+                var drift = design.Split('.').Zip(Shown(p2, "Player1").Split('.'), (x, y) => (x, y)).Select((z, i) => (i, z.x, z.y)).Where(z => z.i % 10 != 1 && z.i % 10 != 2 && z.x != z.y && !(z.i % 10 == 9 && int.Parse(z.x) - int.Parse(z.y) == 1)).ToList();
+                Ok(InColours(srv, 1, 2) && Everywhere("Player1", Shown(srv, "Player1"), p1, p2) && drift.Count == 0, "joining a kingdom changes colours, but no size or place (the game rounds some angles down by 1 degree)" + (drift.Count == 0 ? "" : ": " + string.Join(", ", drift.Take(8).Select(z => "field " + z.i % 10 + " " + z.x + "->" + z.y)) + " (" + drift.Count + ")"));
+                Move(srv, "Player1", null, p1, p2);
+                Ok(Geometry(Shown(p2, "Player1")).Split('.').Zip(Geometry(design).Split('.'), (x, y) => int.Parse(y) - int.Parse(x)).Select((n, i) => n == 0 || i % 8 == 7 && n == 1).All(x => x), "nor does leaving it");
+            }
+
             // The ruler edits the kingdom's banner: Coop repaints the other clans. Player clans keep theirs.
             (srv, p1, p2) = World(Edited);
             srv.Enter();
