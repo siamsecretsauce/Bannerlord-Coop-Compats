@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>HemaCoopCompat.Tests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>CS8632;NU1701;MSB3277;SYSLIB0050;CS8500</NoWarn>
+    <TieredPGO>false</TieredPGO>
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Boot.cs;Fakes.cs;Tests.cs" />
+    <Reference Include="HemaCoopCompat" HintPath="$(BUILD)/HemaCoopCompat.dll" Private="false" />
+    <Reference Include="HemaCoopCompat.Core" HintPath="$(BUILD)/HemaCoopCompat.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(GAME_BIN)/TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.DotNet" HintPath="$(GAME_BIN)/TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(GAME_BIN)/TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.Engine" HintPath="$(GAME_BIN)/TaleWorlds.Engine.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(GAME_BIN)/TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.ModuleManager" HintPath="$(GAME_BIN)/TaleWorlds.ModuleManager.dll" Private="false" />
+    <Reference Include="TaleWorlds.MountAndBlade" HintPath="$(GAME_BIN)/TaleWorlds.MountAndBlade.dll" Private="false" />
+    <Reference Include="TaleWorlds.CampaignSystem" HintPath="$(GAME_BIN)/TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="Common" HintPath="$(COOP_BIN)/Common.dll" Private="false" />
+    <Reference Include="GameInterface" HintPath="$(COOP_BIN)/GameInterface.dll" Private="false" />
+    <Reference Include="Missions" HintPath="$(COOP_BIN)/Missions.dll" Private="false" />
+    <Reference Include="Autofac" HintPath="$(COOP_BIN)/Autofac.dll" Private="false" />
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces" HintPath="$(COOP_BIN)/Microsoft.Bcl.AsyncInterfaces.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(HARMONY)" Private="false" />
+  </ItemGroup>
+</Project>

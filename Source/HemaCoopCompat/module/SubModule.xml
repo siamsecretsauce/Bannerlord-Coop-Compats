@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+    <Name value="HEMA Coop Compat"/>
+    <Id value="HemaCoopCompat"/>
+    <Version value="v1.0.0"/>
+    <ModuleType value="Community"/>
+    <Official value="false"/>
+    <DefaultModule value="false"/>
+    <SingleplayerModule value="true"/>
+    <MultiplayerModule value="false"/>
+    <DependedModules/>
+    <DependedModuleMetadatas>
+        <DependedModuleMetadata id="Coop" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="RealisticCombatAdjustments" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="CombatAnimationOverhaul" order="LoadBeforeThis" optional="true"/>
+        <DependedModuleMetadata id="CombatAnimationsCoopCompat" incompatible="true"/>
+    </DependedModuleMetadatas>
+    <SubModules>
+        <!-- No tags on purpose: the same code runs on the server and on every player's PC. -->
+        <SubModule>
+            <Name value="HEMA Coop Compat"/>
+            <DLLName value="HemaCoopCompat.dll"/>
+            <SubModuleClassType value="HemaCoopCompat.SubModule"/>
+            <Tags/>
+        </SubModule>
+    </SubModules>
+    <Xmls/>
+</Module>

@@ -16,14 +16,15 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 | **Bellum Civile Coop Compat** 1.18.4<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/BellumCivileCoopCompat.zip) · [Source](Source/BellumCivileCoopCompat) | Bellum Civile 1.5.10: every PC ran its own politics. Now the server runs them for everyone. Port of [PlueRyvius's patch](https://github.com/PlueRyvius/ModderLords), no ModderLords needed. [Read this first](Source/BellumCivileCoopCompat/README.md): there is no clean way to remove it from a world later | Server **and** every player | **Not yet.** Up to 1.18.3 no world loaded on a live server. 1.18.4 fixes the cause, but hasn't run on one yet |
 | **Coop Settings Sync** 1.1.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopSettingsSync.zip) · [Source](Source/CoopSettingsSync) | Every player has their own mod settings. This gives everyone the host's rules, for mods in Mod Options and for Useful Companions. Cameras, messages and effects stay each player's own. Works with the game's own launcher | Server **and** every player | Yes: a changed rule jumps back and the player is told why, while personal settings can be changed and saved. Not yet: the fix of 1.1.1, for worlds that load slowly |
 | **Useful Companions Coop Compat** 1.0.2<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/UsefulCompanionsCoopCompat.zip) · [Source](Source/UsefulCompanionsCoopCompat) | Useful Companions: the quartermaster never buys food, and daily companion and governor experience, prisoner recruiting and caravan guards don't work | Server **and** every player | Yes: the quartermaster buys food, also after a restart, and talking prisoners round works so far. The other features are not confirmed yet |
-| **Combat Animations Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CombatAnimationsCoopCompat.zip) · [Source](Source/CombatAnimationsCoopCompat) | Artem's Cinematic Combat **or** HEMA Combat Animation Overhaul (one of the two): the server stutters and keeps writing crash dumps, and in battles each PC also moves the soldiers of other players | Server **and** every player | **Not yet** |
+| **Artem's Cinematic Combat Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/ArtemCoopCompat.zip) · [Source](Source/ArtemCoopCompat) | Artem's Cinematic Combat: the server stutters and keeps writing crash dumps, and in battles each PC also moves the soldiers of other players. Don't use the mod together with HEMA | Server **and** every player | **Not yet** |
+| **HEMA Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/HemaCoopCompat.zip) · [Source](Source/HemaCoopCompat) | HEMA Combat Animation Overhaul: the same two problems. Don't use the mod together with Artem's | Server **and** every player | **Not yet** |
 | **Dismemberment Coop Compat** 1.1.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/DismembermentCoopCompat.zip) · [Source](Source/DismembermentCoopCompat) | Cleave Dismemberment: the server stutters and keeps writing crash dumps, and only one player sees a limb come off | Server **and** every player | Partly: gore shows and the server stays stable. Not yet with several players |
 | **ForgeMaster Coop Compat** 1.2.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/ForgeMasterCoopCompat.zip) · [Source](Source/ForgeMasterCoopCompat) | ForgeMaster's own Forge tab: items are gone after a relog and the materials are back. Infinite stamina shows a full bar but still runs out, and the experience settings do nothing | Server **and** every player | Yes: forged items stay after a relog, and infinite stamina, the experience settings, forging, crafting, refining and smelting work |
 | **Coop Reinforcements** 1.0.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopReinforcements.zip) · [Source](Source/CoopReinforcements) | Replaces Reinforcement System, which doesn't work in co-op: nearby parties join a field battle of players while it is being fought | Server only | Partly: parties join on the right side, also battles in progress. Not yet: troop counts afterwards |
 | **Coop Milestone Fix** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopMilestoneFix.zip) · [Source](Source/CoopMilestoneFix) | Not a mod's fault but Coop's: the server refuses the milestone choices for a child's 2nd and 16th birthday and asks again after every rejoin | Server only | Yes: a milestone that kept coming back is accepted |
 | **Raise your Banner Coop Compat** 1.1.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/RaiseYourBannerCoopCompat.zip) · [Source](Source/RaiseYourBannerCoopCompat) | Raise your Banner: every PC adds its own extra banner bearers, and soldiers get stuck or ignore orders | Server **and** every player | Partly: fine so far with one player. Not yet with several |
 
-All thirteen pass their automated tests. What has been tried in real games is in the [testing list](TESTING.md). You still need the original mods. The patches contain nothing from them and don't
+All fourteen pass their automated tests. What has been tried in real games is in the [testing list](TESTING.md). You still need the original mods. The patches contain nothing from them and don't
 change their files.
 
 ## Install
@@ -47,6 +48,9 @@ so don't delete the folder first.
 **Error at the start with Xorberax Coop Compat 1.0.0 or Bellum Civile Coop Compat 1.18.0?** Those versions don't load. Replace
 the whole folder with the new version, on the server and on every PC.
 
+**"Server does not support module …" when joining?** That patch is off in the server's mod list, or its folder is missing there. Turn it on,
+save the list and restart the server.
+
 **No world loads on a server with Bellum Civile Coop Compat?** Use 1.18.4 or newer, on the server and on every PC. If it still
 happens, turn the patch off and the world loads again. To help, please send `BellumLoadErrors.log` and `BellumCoopCompat.log` from
 the module's folder on the server, before you start it again.
@@ -69,14 +73,19 @@ No, all of them are made to be added to a world you already play. Back up the sa
   caravans start gaining experience they didn't get before.
 - **ForgeMaster Coop Compat**, **Coop Reinforcements** and **Raise your Banner Coop Compat:** nothing changes in the save.
 - **Coop Milestone Fix:** the open milestone is asked once more, and then the choice counts. Milestones that Coop already filled in at random stay.
-- **The two animation patches:** nothing changes in the save. ArtemCore, which Artem's Cinematic Combat needs, adds its own data to it.
+- **The three animation patches** (Artem's, HEMA, Dismemberment): nothing changes in the save. ArtemCore, which Artem's Cinematic Combat needs, adds its own data to it.
 - **Coop Server Mod Runner:** towns and castles that players already hold count as fully integrated.
 - **Bellum Civile Coop Compat:** titles, councils, factions and laws are made from the world as it is that day. Rebellions
   can start soon, because Bellum's quiet period is only for new worlds. Going back means restoring the backup.
 
-## The two animation patches
+## The three animation patches
 
-They are new and untested in a real game, so back up first. The server part rests on a likely cause, not a proven one: the server has none of
+These are the patches for Artem's Cinematic Combat, HEMA and Cleave Dismemberment.
+
+**Got Combat Animations Coop Compat before?** It is now two patches, one for Artem's and one for HEMA. Delete the folder
+`CombatAnimationsCoopCompat` on the server and every PC, and take the one you need.
+
+The ones for Artem's and HEMA are untested in a real game, so back up first. The server part rests on a likely cause, not a proven one: the server has none of
 these mods' animations, warns about each and writes a dump for it. **If the server still writes dumps,** please send its newest
 `rgl_log_*.txt` from `C:\ProgramData\Mount and Blade II Bannerlord\logs`. All players need the combat mods in the same order, because Coop sends
 animations as numbers.
