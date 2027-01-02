@@ -68,14 +68,14 @@ decide again, so its on/off settings count without a restart.
 
 50 automated checks pass with the real Heal on Kill, ForgeMaster, Useful Companions, Mod Configuration Menu and Coop files,
 plus a test that starts the module in the game's own order on .NET and Mono. The connection and the campaign are simulated.
-In a real session a changed setting jumped back and the player was told why, and a personal setting of 1.1.0 stayed changed.
+In real sessions a changed rule jumped back and the player was told why, while personal settings (1.1.0) could be changed and saved.
 
 **Fixed in 1.1.1:** while a player joins there is a campaign but no character yet, and the game throws when it is asked for one. Every version up to
 1.1.0 asked, and switched itself off after 20 errors, which takes about five seconds. The server's values were in place by then, but changes were
 no longer undone. The same is now tested with the game's own code.
 
-In a live session with 1.1.0 no rule was enforced. The likely reason was simpler: the settings files were missing after the server's folder had been
-replaced in an update. From 1.1.1 on players are told when that is the case.
+This was found by reading the code, not seen in a real session. A session in which no rule was enforced had another cause: the settings files were
+missing after the server's folder had been replaced in an update. From 1.1.1 on players are told when that is the case.
 
 ## Build
 
