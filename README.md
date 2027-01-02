@@ -16,8 +16,10 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 | **Bellum Civile Coop Compat** 1.18.3<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/BellumCivileCoopCompat.zip) · [Source](Source/BellumCivileCoopCompat) | Bellum Civile 1.5.10: every PC ran its own politics. Now the server runs them for everyone. Port of [PlueRyvius's patch](https://github.com/PlueRyvius/ModderLords), no ModderLords needed. [Read this first](Source/BellumCivileCoopCompat/README.md): there is no clean way to remove it from a world later | Server **and** every player | **Doesn't work yet:** on the live test server no world loads with it. Being looked into |
 | **Coop Settings Sync** 1.0.2<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopSettingsSync.zip) · [Source](Source/CoopSettingsSync) | Every player has their own mod settings. This gives everyone the host's, for mods in Mod Options and for Useful Companions. Works with the game's own launcher | Server **and** every player | Yes: a changed setting jumps back and the player is told why |
 | **Useful Companions Coop Compat** 1.0.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/UsefulCompanionsCoopCompat.zip) · [Source](Source/UsefulCompanionsCoopCompat) | Useful Companions: the quartermaster never buys food, and daily companion and governor experience, prisoner recruiting and caravan guards don't work | Server **and** every player | Yes: the quartermaster buys food, also after a restart. The other features are not confirmed yet |
+| **Combat Animations Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CombatAnimationsCoopCompat.zip) · [Source](Source/CombatAnimationsCoopCompat) | Artem's Cinematic Combat **or** HEMA Combat Animation Overhaul (one of the two): the server stutters and keeps writing crash dumps, and in battles each PC also moves the soldiers of other players | Server **and** every player | **Not yet** |
+| **Dismemberment Coop Compat** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/DismembermentCoopCompat.zip) · [Source](Source/DismembermentCoopCompat) | Cleave Dismemberment: the server stutters and keeps writing crash dumps, and only one player sees a limb come off | Server **and** every player | **Not yet** |
 
-All seven pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
+All nine pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
 change their files.
 
 ## Install
@@ -54,9 +56,17 @@ No, all of them are made to be added to a world you already play. Back up the sa
 - **Coop Settings Sync:** nothing changes in the save.
 - **Useful Companions Coop Compat:** each player tells their quartermaster once more to buy food. Companions, governors and
   caravans start gaining experience they didn't get before.
+- **The two animation patches:** nothing changes in the save. ArtemCore, which Artem's Cinematic Combat needs, adds its own data to it.
 - **Coop Server Mod Runner:** towns and castles that players already hold count as fully integrated.
 - **Bellum Civile Coop Compat:** titles, councils, factions and laws are made from the world as it is that day. Rebellions
   can start soon, because Bellum's quiet period is only for new worlds. Going back means restoring the backup.
+
+## The two animation patches
+
+They are new and untested in a real game, so back up first. The server part rests on a likely cause, not a proven one: the server has none of
+these mods' animations, warns about each and writes a dump for it. **If the server still writes dumps,** please send its newest
+`rgl_log_*.txt` from `C:\ProgramData\Mount and Blade II Bannerlord\logs`. All players need the combat mods in the same order, because Coop sends
+animations as numbers.
 
 ## Why do two of them start with `DedicatedServer.`?
 
