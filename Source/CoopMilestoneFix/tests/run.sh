@@ -1,7 +1,7 @@
 # Tests the packaged zip. Needs the .NET SDK, Mono and the folders below.
 set -e
 cd "$(dirname "$0")"; U=$(dirname "$PWD"); N=CoopMilestoneFix; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-: "${GAME:?folder with the game's DLLs}" "${COOP_BIN:?folder with Coop's DLLs}" "${HARMONY_BIN:?folder with a .NET build of 0Harmony.dll, such as the server's}"
+: "${GAME:?folder with the DLLs of the game}" "${COOP_BIN:?folder with the DLLs of Coop}" "${HARMONY_BIN:?folder with a .NET build of 0Harmony.dll, such as the one of the server}"
 export COOP_BIN HARMONY_BIN HARMONY_PC=$COOP_BIN; set +e
 mkdir -p $T/mod $T/game $T/other; (cd $T/mod && python3 -I -m zipfile -e "${ZIP:-$U/../../Downloads/$N.zip}" .)
 export MODULE_DLL=$T/mod/DedicatedServer.$N/bin/Win64_Shipping_Server/$N.dll PC_CHOICES=$T/pc.txt
