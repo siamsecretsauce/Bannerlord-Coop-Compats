@@ -1,0 +1,13 @@
+Only used on the server. On players' PCs this folder stays as it is.
+
+Copy files from this folder of the PC where you chose the settings:
+   Documents\Mount and Blade II Bannerlord\Configs\ModSettings
+
+   Most mods:          the mod's .json file, for example Global\HoK\HealOnKill_v1.json. Keep the file's name.
+   Useful Companions:  the whole UsefulCompanions folder, so that UsefulCompanions\config.xml is in here.
+
+Subfolders don't matter, so you can also copy everything in ModSettings. Then every setting is the same for everyone,
+also matters of taste such as camera or chat messages. To leave a single setting to the players, delete its line from the
+.json file (and the comma before it, if it was the last one).
+
+A saved file reaches everyone within a few seconds, without a restart.
