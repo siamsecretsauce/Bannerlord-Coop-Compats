@@ -70,10 +70,12 @@ decide again, so its on/off settings count without a restart.
 plus a test that starts the module in the game's own order on .NET and Mono. The connection and the campaign are simulated.
 In a real session a changed setting jumped back and the player was told why, and a personal setting of 1.1.0 stayed changed.
 
-**Fixed in 1.1.1:** in a later session no rule was enforced any more. While a player joins there is a campaign but no character yet, and the game throws
-when it is asked for one. Every version up to 1.1.0 asked, and switched itself off after 20 errors, which takes about five seconds. The
-server's values were in place by then, but changes were no longer undone. The same is now tested with the game's own code. The fix hasn't been
-confirmed in a real session yet.
+**Fixed in 1.1.1:** while a player joins there is a campaign but no character yet, and the game throws when it is asked for one. Every version up to
+1.1.0 asked, and switched itself off after 20 errors, which takes about five seconds. The server's values were in place by then, but changes were
+no longer undone. The same is now tested with the game's own code.
+
+In a live session with 1.1.0 no rule was enforced. The likely reason was simpler: the settings files were missing after the server's folder had been
+replaced in an update. From 1.1.1 on players are told when that is the case.
 
 ## Build
 
