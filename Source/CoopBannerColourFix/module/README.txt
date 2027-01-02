@@ -78,4 +78,5 @@ KNOWN LIMITS
 - Changing the banner without leaving the map screen is not noticed.
 
 REMOVE
-Turn it off and delete its folder on the server and on each PC. It adds nothing to the save.
+Turn it off and delete its folder on the server and on each PC. From 1.2.0 on it saves the remembered colours with the
+world. Without the module the game drops them at the next save, and nothing else changes.
