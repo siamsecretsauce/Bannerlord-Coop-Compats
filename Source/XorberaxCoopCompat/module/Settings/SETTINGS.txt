@@ -1,0 +1,8 @@
+NOT NEEDED IF YOU USE COOP SETTINGS SYNC. Put the file into CoopSettingsSync\Settings on the server instead and leave this folder
+as it is. If the file is in both places, the one in CoopSettingsSync counts.
+
+Without Coop Settings Sync: copy XorberaxLegacy.json from your PC into this folder on the server. It is in
+   Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\XorberaxLegacy
+Without it, the server uses the file of the Windows user that runs the server, then the mod's defaults.
+
+Only used on the server. Restart the server after a change.

@@ -70,8 +70,9 @@ player can't join.
 
 The server's settings count for everybody. It looks for `XorberaxLegacy.json` here, and uses the mod's defaults otherwise:
 
-1. `engine\Modules\XorberaxCoopCompat\Settings\XorberaxLegacy.json`
-2. `Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\XorberaxLegacy\XorberaxLegacy.json` of the Windows
+1. `engine\Modules\CoopSettingsSync\Settings`, if you use [Coop Settings Sync](../CoopSettingsSync)
+2. `engine\Modules\XorberaxCoopCompat\Settings\XorberaxLegacy.json`
+3. `Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\XorberaxLegacy\XorberaxLegacy.json` of the Windows
    user that runs the server
 
 Use the file from your own PC (the second path), copy it to the first path and restart the server. If a feature is
@@ -128,7 +129,7 @@ line of text from this module, which the game ignores. Turn the mod's four featu
 The mod pays 8.75% of the balance every 7 days by default, and a year in the game has only 84 days. 10,000 denars become about
 25 million in eight years. That is the mod's own rule, not an error, but a co-op world gets old enough to notice. To slow it
 down, lower `InterestRatePerSettlementProsperityFactor` (0.01 at least), raise `InterestAccrualRateInDays` (30 at most) or lower
-`MaxBankBalance` in the server's `Settings\XorberaxLegacy.json`, then restart the server.
+`MaxBankBalance` in the server's `XorberaxLegacy.json`, then restart the server.
 
 ## Two DLLs
 

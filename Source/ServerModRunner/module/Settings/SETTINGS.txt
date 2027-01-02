@@ -1,0 +1,9 @@
+NOT NEEDED IF YOU USE COOP SETTINGS SYNC. Put the file into CoopSettingsSync\Settings on the server instead and leave this folder
+as it is. If the file is in both places, the one in CoopSettingsSync counts.
+
+Without Coop Settings Sync: copy AutoResolveRebalanced.json and CulturalIntegration_v1.json from your PC into this folder on
+the server. Look for them in the subfolders of
+   Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global
+Without them, the server uses the files of the Windows user that runs the server, then the mods' defaults.
+
+Restart the server after a change.

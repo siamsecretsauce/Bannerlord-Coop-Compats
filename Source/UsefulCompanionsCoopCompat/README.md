@@ -5,7 +5,7 @@ mod does by itself.
 
 | | |
 |---|---|
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Useful Companions | 0.5.5 (module id `UsefullCompanions`) |
@@ -59,9 +59,12 @@ Now the server does the shopping:
 
 ## Settings
 
-Only the server's copy counts. `Settings\UsefulCompanionsCoopCompat.ini` switches each part on or off. For the mod's own
-settings copy `Documents\Mount and Blade II Bannerlord\Configs\ModSettings\UsefulCompanions\config.xml` into the same folder.
-`Settings\SETTINGS.txt` has the details. [Coop Settings Sync](../CoopSettingsSync) can give every player the same file.
+Only the server's copy counts. `Settings\UsefulCompanionsCoopCompat.ini` switches each part on or off. The mod's own
+settings are in `Documents\Mount and Blade II Bannerlord\Configs\ModSettings\UsefulCompanions\config.xml`:
+
+- **With [Coop Settings Sync](../CoopSettingsSync):** put the `UsefulCompanions` folder into `CoopSettingsSync\Settings` on the
+  server. That gives every player the same settings, and it comes first.
+- **Without it:** copy `config.xml` into this module's `Settings` folder on the server. `SETTINGS.txt` in there has the details.
 
 ## Limits
 
@@ -87,7 +90,7 @@ without the module.
 
 ## Testing so far
 
-141 automated checks pass with the real Useful Companions and Coop files. They cover the shopping rules, 20,000 random
+144 automated checks pass with the real Useful Companions and Coop files. They cover the shopping rules, 20,000 random
 markets, two players, repeated and forged requests, errors halfway, saving and rejoining, and the mod in single player. More
 tests start the module in the game's own order on .NET and Mono, also with a missing DLL and a Coop version that doesn't fit.
 The connection and the campaign are simulated. On a real server and PCs it loads without crashes. Its features are not confirmed yet.

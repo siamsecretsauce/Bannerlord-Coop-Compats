@@ -63,6 +63,21 @@ namespace UsefulCompanionsCoopCompat
             return count;
         }
 
+        /// <summary>Where the host puts the file for Coop Settings Sync, which gives it to the players. Comes first, so both use the same one.</summary>
+        private static IEnumerable<string> Shared(string module)
+        {
+            try
+            {
+                string folder = Path.Combine(Path.GetDirectoryName(module), "CoopSettingsSync", "Settings");
+                if (Directory.Exists(folder))
+                    return Directory.GetFiles(folder, "config.xml", SearchOption.AllDirectories)
+                        .Where(f => string.Equals(Path.GetFileName(Path.GetDirectoryName(f)), "UsefulCompanions", StringComparison.OrdinalIgnoreCase))
+                        .OrderByDescending(f => f, StringComparer.Ordinal);
+            }
+            catch (Exception e) { Log.Line("could not look into the folder of Coop Settings Sync: " + e.Message); }
+            return new string[0];
+        }
+
         internal static Options ReadForServer()
         {
             var options = new Options();
@@ -74,14 +89,12 @@ namespace UsefulCompanionsCoopCompat
             }
             catch (Exception e) { Log.Line("could not read " + FileName + ", so everything is on: " + e.Message); }
 
-            string[] files =
+            string[] files = Shared(module).Concat(new[]
             {
                 Path.Combine(settings, "UsefulCompanions", "config.xml"),
                 Path.Combine(settings, "config.xml"),
-                // Where the host puts the same file for Coop Settings Sync, which gives it to the players.
-                Path.Combine(Path.GetDirectoryName(module), "CoopSettingsSync", "Settings", "UsefulCompanions", "config.xml"),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Mount and Blade II Bannerlord", "Configs", "ModSettings", "UsefulCompanions", "config.xml")
-            };
+            }).ToArray();
             foreach (string file in files)
             {
                 try

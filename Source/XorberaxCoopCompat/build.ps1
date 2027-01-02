@@ -44,6 +44,5 @@ Build $dll 'src\Loader\*.cs' $needed[1..7]
 Build $core 'src\Core\*.cs' ($needed[1..($needed.Count - 1)] + $dll)
 
 Copy-Item -LiteralPath $dll, $core -Destination $server -Force
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'module\SubModule.xml') -Destination $module -Force
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'module\README.txt') -Destination $module -Force
+Copy-Item -Path (Join-Path $PSScriptRoot 'module\*') -Destination $module -Recurse -Force
 Write-Host "Built: $module"

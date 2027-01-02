@@ -1,8 +1,8 @@
-Useful Companions Coop Compat 1.0.0
+Useful Companions Coop Compat 1.0.1
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Useful Companions 0.5.5.
 
 Makes the quartermaster of Useful Companions buy food in co-op, and brings back most of what the mod does every day.
-It has passed automated tests but has not been played in a real session yet. Back up the server's save first.
+It has passed automated tests and loads on a real server. Its features are not confirmed in a real session yet. Back up the server's save first.
 
 INSTALL
 1. Stop the server and close the game.
@@ -16,7 +16,8 @@ a town or village, up to the chosen days of food and the chosen part of your gol
 nothing could be bought. No message means that you had enough food.
 
 SETTINGS
-Settings\SETTINGS.txt says how the host can switch parts off. Only the server's copy counts.
+Settings\SETTINGS.txt says how the host can switch parts off. Only the server's copy counts. With Coop Settings Sync, the mod's own
+config.xml belongs into CoopSettingsSync\Settings\UsefulCompanions instead.
 
 NOT IN CO-OP
 Luring bandits out of a hideout is greyed out.

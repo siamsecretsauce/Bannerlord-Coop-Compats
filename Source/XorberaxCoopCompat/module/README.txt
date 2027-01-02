@@ -14,8 +14,8 @@ INSTALL
 SETTINGS
 The server's settings count for everybody. Copy
   Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\XorberaxLegacy\XorberaxLegacy.json
-from your PC into CoopSettingsSync\Settings on the server if you use Coop Settings Sync, or else into a new folder named
-Settings inside this module's folder there. If both are there, the one in CoopSettingsSync counts. Turn the four features on in the
+from your PC into CoopSettingsSync\Settings on the server if you use Coop Settings Sync, or else into the Settings folder
+inside this module's folder there. If both are there, the one in CoopSettingsSync counts. Turn the four features on in the
 mod's settings first. Without the copy, the server uses the same file of the Windows user that runs it, and the mod's
 defaults if there is none. A feature that is off in that file is off for everyone.
 

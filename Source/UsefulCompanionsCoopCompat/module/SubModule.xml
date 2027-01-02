@@ -2,7 +2,7 @@
 <Module>
     <Name value="Useful Companions Coop Compat"/>
     <Id value="UsefulCompanionsCoopCompat"/>
-    <Version value="v1.0.0"/>
+    <Version value="v1.0.1"/>
     <ModuleType value="Community"/>
     <Official value="false"/>
     <DefaultModule value="false"/>
