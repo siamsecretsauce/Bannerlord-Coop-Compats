@@ -135,6 +135,7 @@ static class Tests
         Part("who doesn't", Stays);
         Part("battles", Kinds);
         Part("the end of a battle", Ends);
+        Part("the log", TheLog);
         Part("settings", Options);
         Console.WriteLine(_failed == 0 ? "all " + _count + " passed" : _failed + " of " + _count + " FAILED");
         return _failed;
@@ -346,6 +347,50 @@ static class Tests
         Hosts.Remove(Id(_battle));
         Pass(200);
         Ok(friend.MapEvent == null, "nobody arrives when the last player has left");
+    }
+
+    static string LogFile => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(Environment.GetEnvironmentVariable("MODULE_DLL")))), "CoopReinforcements.log");
+    static string LastLine(string with) => System.IO.File.ReadAllLines(LogFile).LastOrDefault(l => l.Contains(with)) ?? "";
+
+    static void TheLog()
+    {
+        Fresh(); Hosted(_battle);
+        MobileParty friend = Lord("friend", _north, 10, 30);
+        friend.MemberRoster.AddToCounts(_man, 4, false, 4);
+        Pass(200);
+        Ok(In(friend, BattleSideEnum.Defender) && LastLine("has started").Contains("defenders (") && LastLine("has started").Contains("attackers ("), "who fights: " + LastLine("has started"));
+        Ok(LastLine("friend of").Contains("joins the defenders with 30 men"), "who joins, and for whom he fights: " + LastLine("friend of"));
+        Pass(30);
+        Ok(!LastLine("after battle").Contains(_battle.StringId + ":"), "nothing about afterwards while the battle lasts");
+        friend.MemberRoster.AddToCounts(_man, -5);
+        friend.MemberRoster.AddToCounts(_man, 0, false, 3);
+        World.Set(friend.Party, "_mapEventSide", null);
+        ((MBList<MapEvent>)World.Get(Realm.MapEventManager, "_mapEvents")).Clear();
+        Pass(3);
+        string after = LastLine("after battle");
+        Ok(after.Contains("friend came with 30 healthy, 4 wounded, 0 prisoners; now 22 healthy, 7 wounded, 0 prisoners"), "before and after: " + after);
+        int lines = System.IO.File.ReadAllLines(LogFile).Length;
+        Pass(30);
+        Ok(System.IO.File.ReadAllLines(LogFile).Length == lines, "said once");
+
+        Fresh(); Hosted(_battle);
+        MobileParty lost = Lord("lost", _north, 10, 30);
+        Pass(200);
+        World.Set(lost.Party, "_mapEventSide", null);
+        lost.IsActive = false;
+        Pass(3);
+        Ok(LastLine("after battle").Contains("lost came with 30 healthy") && LastLine("after battle").Contains("no longer exists"), "a party that was wiped out: " + LastLine("after battle"));
+
+        // A new start of the server.
+        Type log = typeof(CoopReinforcements.SubModule).Assembly.GetType("CoopReinforcements.Log");
+        void Restart() { World.Set(log, "_started", false); AccessTools.Method(log, "Line").Invoke(null, new object[] { "hello again" }); }
+        string before = System.IO.File.ReadAllText(LogFile);
+        Restart();
+        string now = System.IO.File.ReadAllText(LogFile);
+        Ok(now.StartsWith(before) && now.Contains("---- server start") && now.TrimEnd().EndsWith("hello again"), "a restart keeps what was there");
+        System.IO.File.AppendAllText(LogFile, new string('x', 1000001));
+        Restart();
+        Ok(new System.IO.FileInfo(LogFile).Length < 1000 && new System.IO.FileInfo(System.IO.Path.ChangeExtension(LogFile, ".old.log")).Length > 1000000, "a big one is put aside");
     }
 
     static void Options()

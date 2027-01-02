@@ -32,12 +32,12 @@ Last updated: 2 January 2027. Bannerlord 1.5.7, Bannerlord Coop 0.1.9.
 
 - [ ] Joining a kingdom with `KeepOwnColoursInKingdom = true` keeps your own colours. The server has to be restarted after the change, and players who were already recoloured edit their banner once
 
-### Coop Reinforcements 1.0.0
+### Coop Reinforcements 1.0.1
 
 - [x] Nearby parties of the AI join a battle that players are fighting, also while it is in progress
 - [x] They arrive on the right side, and the battle ends normally (first battle)
 - [ ] The same in several more battles: always the right side
-- [ ] The parties' troop counts are right afterwards
+- [ ] The parties' troop counts are right afterwards. Since 1.0.1 `CoopReinforcements.log` on the server has both answers: the side and the men before and after
 
 ### Useful Companions Coop Compat 1.0.2
 
@@ -63,7 +63,9 @@ Use Artem's Cinematic Combat **or** HEMA Combat Animation Overhaul, not both.
 
 ### Bellum Civile Coop Compat 1.18.3 (on hold)
 
-- [ ] The world loads with it. Try on a **copy** of the save, and send `BellumLoadErrors.log`, `BellumCoopCompat.log` and the newest `rgl_log`
+- [ ] The world loads with it. Try on a **copy** of the save, and send these three from the server, before it is started again:
+  - `BellumLoadErrors.log` and `BellumCoopCompat.log` from `engine\Modules\BellumCivile.CoopCompat.Community`
+  - the newest `rgl_log_<number>.txt` from `C:\ProgramData\Mount and Blade II Bannerlord\logs`
 - [ ] Every player's clan can be voted for when a fief is given away
 - [ ] Taking a lordship away doesn't break the dialogue
 

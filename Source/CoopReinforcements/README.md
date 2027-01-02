@@ -5,7 +5,7 @@ replacement for the Reinforcement System mod, written from scratch.
 
 | | |
 |---|---|
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Needed on | the dedicated server only |
@@ -14,7 +14,8 @@ This is an unofficial module. It contains no code or files from Reinforcement Sy
 
 ## Status
 
-It passes its automated tests. It has not been played in a real session yet.
+It passes its automated tests. In real battles so far, parties arrive on the right side, also while a battle is in progress. The troop counts
+afterwards are still being checked.
 
 ## Why
 
@@ -41,6 +42,12 @@ It passes its automated tests. It has not been played in a real session yet.
 
 `Settings\CoopReinforcements.ini` on the server explains each line. A change counts from the next battle.
 
+## Log
+
+`CoopReinforcements.log` in the module's folder on the server says who fights, who sets out, who joins which side or why not, and how many
+healthy men, wounded men and prisoners each of them had before and after. Since 1.0.1 it is kept when the server restarts. When it gets
+bigger than 1 MB it becomes `CoopReinforcements.old.log`.
+
 ## Limits
 
 - Field battles on land only. Sieges, raids, hideouts, quest battles and sea battles are left as they are.
@@ -55,7 +62,7 @@ need it, and because its id starts with `DedicatedServer.` they can join without
 
 ## Automated tests
 
-43 checks with the game's own battle and party code and Coop's own rules for joining. Made up are the map, the clock and the engine. That Coop then brings the
+51 checks with the game's own battle and party code and Coop's own rules for joining. Made up are the map, the clock and the engine. That Coop then brings the
 soldiers in on the players' PCs is Coop's work and isn't part of these tests. They need the .NET SDK and the environment variables that
 `tests/Boot.cs` and `tests/Tests.cs` name. `tests/loading` starts the module in the game's order on .NET and Mono.
 
