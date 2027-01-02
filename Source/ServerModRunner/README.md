@@ -50,8 +50,8 @@ prefix doesn't stop the server from running it. That would take the tag describe
 
 ## Testing so far
 
-12 automated checks pass with the real mods and game files on a simulated server. It loads on a real server without
-crashes. Whether both mods do their work there is not confirmed yet.
+12 automated checks pass with the real mods and game files on a simulated server. On a real server both mods
+run, according to the log. Their effects on towns and simulated battles are still being watched.
 
 ## Build
 

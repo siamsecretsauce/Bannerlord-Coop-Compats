@@ -19,7 +19,8 @@ The mod's combat features (Deadly Combat, Cut Through Everyone, Friendly Fire, s
 ## Status
 
 It passes its automated tests. On a real dedicated server, banks, scholars, training and honest work worked, also after a
-restart and after logging in again. Loans haven't been confirmed in game yet. Back up your world first.
+restart and after logging in again. Loans can be taken, kept through a relog and repaid. Late loans
+haven't been confirmed in game yet. Back up your world first.
 
 **1.0.0 doesn't start.** The game stops with "could not be loaded due to a missing or conflicting dependency", on PCs and on the
 server. 1.0.1 fixes that.

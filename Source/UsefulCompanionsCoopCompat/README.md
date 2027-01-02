@@ -93,7 +93,7 @@ without the module.
 144 automated checks pass with the real Useful Companions and Coop files. They cover the shopping rules, 20,000 random
 markets, two players, repeated and forged requests, errors halfway, saving and rejoining, and the mod in single player. More
 tests start the module in the game's own order on .NET and Mono, also with a missing DLL and a Coop version that doesn't fit.
-The connection and the campaign are simulated. On a real server and PCs it loads without crashes. Its features are not confirmed yet.
+The connection and the campaign are simulated. On a real server the quartermaster buys food for several players. The other features are not confirmed yet.
 
 ## Build
 
