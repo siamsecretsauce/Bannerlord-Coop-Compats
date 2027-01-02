@@ -3,10 +3,11 @@
 using System;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
-[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 [assembly: AssemblyTitle("Coop Banner Colour Fix")]
 
 namespace CoopBannerColourFix
@@ -32,6 +33,15 @@ namespace CoopBannerColourFix
         {
             base.OnGameStart(game, gameStarterObject);
             Start(true);
+            try { Remember(gameStarterObject); }
+            catch (Exception e) { Log.Once("remember", "colours are not saved with the world: " + e.GetBaseException().Message); }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Remember(IGameStarter starter)
+        {
+            var campaign = starter as CampaignGameStarter;
+            if (campaign != null) campaign.AddBehavior(new ColourMemory());
         }
 
         protected override void OnApplicationTick(float dt)

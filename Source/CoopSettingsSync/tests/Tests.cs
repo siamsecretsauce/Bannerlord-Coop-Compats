@@ -194,6 +194,7 @@ static class Tests
             Part("Files", Files);
             Part("Setup", Setup);
             Part("The server itself", ServerItself);
+            Part("Xorberax's file is shared with its compat module", Shared);
             Part("Joining", Joining);
             Part("In the world", World);
             Part("The host changes a file", Changes);
@@ -267,6 +268,26 @@ static class Tests
         Ok(mapper.TryGetId(typeof(CssAsk), out _) && mapper.TryGetId(typeof(CssSettings), out _), "Coop finds the messages by itself");
         Turn();
         Ok((int)Get(_heal, "playerHealing") == 99, "nothing happens without a session");
+    }
+
+    /// <summary>Banks and so on come from Xorberax Coop Compat, battles from here, the camera from nobody.</summary>
+    static void Shared()
+    {
+        string file = "Global/XorberaxLegacy/XorberaxLegacy.json";
+        HostFile(file, "{ \"PaymentLimit\": 400, \"EnableDeadlyCombatMod\": true, \"DamageRetainedPerCut\": 0.8, \"ThirdPersonFieldOfView\": 70, \"EnableShoulderCameraMod\": true, \"OnFootPositionXOffset\": 0.35 }");
+        HostLooks();
+        Func<string> sent = () => string.Join(",", ((CssSettings)typeof(Server).GetField("_now", Any).GetValue(null)).Groups.Where(g => g.Id == "XorberaxLegacy").SelectMany(g => g.Keys).OrderBy(k => k));
+        Ok(sent().Split(',').Length == 6, "without that module the whole file is sent");
+        System.Reflection.Emit.AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("XorberaxCoopCompat.Core"), System.Reflection.Emit.AssemblyBuilderAccess.Run);
+        HostFile(file, "{ \"PaymentLimit\": 401, \"EnableDeadlyCombatMod\": true, \"DamageRetainedPerCut\": 0.8, \"ThirdPersonFieldOfView\": 70, \"EnableShoulderCameraMod\": true, \"OnFootPositionXOffset\": 0.35 }");
+        HostLooks();
+        Ok(sent() == "DamageRetainedPerCut,EnableDeadlyCombatMod", "with it only the battle settings: " + sent());
+        string all = System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("XORBERAX_JSON") ?? Path.Combine(_folder, file));
+        HostFile(file, all + " ");
+        HostLooks();
+        Ok(!sent().Contains("Camera") && !sent().Contains("MaxBankBalance") && sent().Contains("DeadlyCombat"), "a whole file: " + sent().Split(',').Length + " settings");
+        File.Delete(Path.Combine(_folder, file));
+        HostLooks();
     }
 
     /// <summary>A server whose Mod Configuration Menu has loaded what was saved on that PC.</summary>

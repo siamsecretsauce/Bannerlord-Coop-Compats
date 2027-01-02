@@ -66,6 +66,7 @@ namespace XorberaxCoopCompat
             foreach (string name in new[] { "_isWorking", "_lastSettlementWorkedAt", "_hoursRemainingUntilShiftFinished", "_hoursRemainingUntilAbleToWork" }) Need(Work, Xorberax.Work, name);
 
             foreach (string rule in Rules.Names) Setting(rule);
+            Battles.Install(_harmony, Xorberax.Settings.Assembly);
             if (Missing.Count > 0) Log.Line("not found in this version of Xorberax's Legacy, so these parts stay blocked in co-op: " + string.Join(", ", Missing));
             Log.Line("player side ready. In co-op, the server now decides about banks, lectures, training and work.");
         }

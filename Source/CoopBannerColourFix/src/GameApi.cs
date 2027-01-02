@@ -12,11 +12,13 @@ namespace CoopBannerColourFix
         private const uint UnknownColour = 0xDEADBEEF, NoColour = uint.MaxValue;
 
         internal static Type ClanType;
-        internal static MethodInfo ClanPreAfterLoad, ClanSetKingdomInternal, ClanKingdomSetter;
+        internal static MethodInfo ClanPreAfterLoad, ClanSetKingdomInternal, ClanKingdomSetter, ClanRepaint;
         private static FieldInfo _clanOwnBanner, _codeCache;
         private static PropertyInfo _clanBanner, _clanKingdom, _clanName, _stringId, _color, _color2, _layers, _layerColour, _layerColour2;
         private static PropertyInfo _kingdomBanner, _kingdomRuler, _kingdomName, _kingdomPrimary, _kingdomSecondary;
         private static ConstructorInfo _copyBanner;
+        private static PropertyInfo _mesh;
+        private static MethodInfo _paintPrimary, _paintIcons;
         private static MethodInfo _serialize, _deserialize, _primary, _icon, _storeColours;
 
         /// <summary>Returns null when everything was found, otherwise the name of what is missing.</summary>
@@ -78,6 +80,42 @@ namespace CoopBannerColourFix
             ClanType = clan;
             return null;
         }
+
+        /// <summary>What only leaving a kingdom needs. Returns null when everything was found, otherwise the name of what is missing.</summary>
+        internal static string ResolvePainting()
+        {
+            Type banner = _copyBanner.DeclaringType;
+            ClanRepaint = ClanType.GetMethod("UpdateBannerColorsAccordingToKingdom", Any, null, Type.EmptyTypes, null);
+            _paintPrimary = banner.GetMethod("ChangePrimaryColor", Any, null, new[] { typeof(uint) }, null);
+            _paintIcons = banner.GetMethod("ChangeIconColors", Any, null, new[] { typeof(uint) }, null);
+            _mesh = _layerColour.DeclaringType.GetProperty("MeshId", Any);
+            if (ClanSetKingdomInternal == null && ClanKingdomSetter == null) return "Clan.Kingdom's setter";
+            if (ClanRepaint == null) return "Clan.UpdateBannerColorsAccordingToKingdom";
+            if (_paintPrimary == null || _paintIcons == null) return "Banner.ChangePrimaryColor";
+            if (_mesh == null) return "BannerData.MeshId";
+            if (_kingdomPrimary == null || _kingdomSecondary == null) return "Kingdom.PrimaryBannerColor";
+            return null;
+        }
+
+        /// <summary>The layer colours this banner has in the kingdom's two colours. The banner itself is not changed.</summary>
+        internal static int[] PaintedWith(object banner, object kingdom)
+        {
+            object copy = _copyBanner.Invoke(new[] { banner });
+            _paintPrimary.Invoke(copy, new[] { _kingdomPrimary.GetValue(kingdom, null) });
+            _paintIcons.Invoke(copy, new[] { _kingdomSecondary.GetValue(kingdom, null) });
+            return ReadLayerColours(copy);
+        }
+
+        /// <summary>The pictures of a banner's layers, to tell whether remembered colours still belong to it.</summary>
+        internal static string Shape(object banner)
+        {
+            var layers = (IList)_layers.GetValue(banner, null);
+            var shape = new string[layers.Count];
+            for (int i = 0; i < shape.Length; i++) shape[i] = Convert.ToString(_mesh.GetValue(layers[i], null), System.Globalization.CultureInfo.InvariantCulture);
+            return string.Join(",", shape);
+        }
+
+        internal static string Id(object clan) { return (string)_stringId.GetValue(clan, null); }
 
         internal static Type Find(string fullName, string assembly)
         {

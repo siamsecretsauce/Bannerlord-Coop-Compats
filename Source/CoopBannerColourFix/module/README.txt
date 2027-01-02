@@ -1,10 +1,18 @@
-Coop Banner Colour Fix v1.1.1
+Coop Banner Colour Fix v1.2.0
 For Bannerlord 1.5.7 and Bannerlord Coop 0.1.9. Made for use with Banner Editor (Nexus 4944).
 
 This is a separate, unofficial module. It contains nothing from Banner Editor or Coop and does not change
 their files. Testers used it on a dedicated server with several players and confirmed
 that version 1.1 works. Keep a copy of your server's save before
 you first use it.
+
+NEW IN 1.2.0
+When your clan leaves a kingdom, your banner gets its own colours back. The game gave it just two colours. In a
+kingdom it still shows the kingdom's colours. If you edit your banner while you are in a kingdom, it stays as you made
+it when you leave. Did you join your kingdom before 1.2.0? Then your colours aren't known: edit your banner once
+more, now or after you leave.
+New option for the host: player clans can keep their own colours in a kingdom too. See CoopBannerColourFix.ini in the
+Settings folder, on the server.
 
 NEW IN 1.1.1
 The module is now called CoopBannerColourFix, so managers no longer show it as server only. Nothing else changed.
@@ -51,18 +59,19 @@ HOW TO TEST
    checks it, leaves, joins again and checks it again. Then restart the server and check once more. If you
    can, also found a new kingdom with a clan that has a banner with several colours.
 The module writes CoopBannerColourFix.log in its own folder. It starts afresh with each start.
-- "v1.1.1 ready"                             the module is running
+- "v1.2.0 ready"                             the module is running
 - "edit: ... sent to the server"             your edit was passed to Coop (player's log)
 - "load: ... repainted ... and put back"     the repaint happened and was undone
 - "load: ... shared one banner ..."          an older player kingdom was repaired (server's log, first start)
+- "left a kingdom: ..."                        your banner got its own colours back, or stayed as it was
 - "founding: ... put back"                   a new kingdom kept its banner's colours
 - "load: ... unchanged"                      no repaint was needed
 Each "load" line ends with the saved banner code. If the server's log shows the old code after a restart, the
 edit never reached it. If it shows the new code but a player sees other colours, check that player's log.
 
 KNOWN LIMITS
-- Joining someone else's kingdom or leaving one still repaints your clan's banner, as in the normal game.
-  Edit it again after.
+- Joining someone else's kingdom shows your banner in the kingdom's colours, as in the normal game. You can edit it
+  again after joining.
 - When a ruler edits the kingdom's banner, Coop repaints the other clans in that kingdom.
 - Only the clan leader's edits are sent. That is Coop's rule.
 - It covers clans that Coop created for joining players. Computer clans are left as they are.

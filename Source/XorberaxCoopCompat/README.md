@@ -7,7 +7,7 @@ after a relog.
 
 | | |
 |---|---|
-| Version | 1.0.3 |
+| Version | 1.0.4 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Xorberax's Legacy | 1.0.8.8 |
@@ -19,11 +19,19 @@ The mod's combat features (Deadly Combat, Cut Through Everyone, Friendly Fire, s
 ## Status
 
 It passes its automated tests. On a real dedicated server, banks, scholars, training and honest work worked, also after a
-restart and after logging in again. Loans can be taken, kept through a relog and repaid. Late loans
-haven't been confirmed in game yet. Back up your world first.
+restart and after logging in again. Loans, their penalties and the
+interest are confirmed too. The battle fixes of 1.0.4 aren't yet. Back up your world first.
 
 **1.0.0 doesn't start.** The game stops with "could not be loaded due to a missing or conflicting dependency", on PCs and on the
 server. 1.0.1 fixes that.
+
+**1.0.4** fixes two battle parts of the mod (`src/Core/Battles.cs`). In Coop every soldier is run by one PC and only shown on the others:
+
+- **Deadly Combat** called `Agent.Die` on soldiers that were only shown here. They died on that screen and fought on for everybody
+  else. Now a prefix on `Agent.RegisterBlow`, before Coop's own, gives such a hit enough damage to kill, and the mod's own
+  kill is skipped for them. Coop sends the hit to the soldier's PC, which does the rest. Bleeding still only starts from hits
+  by soldiers of the same PC as the victim.
+- **The shoulder camera** threw an error for a death whose killer had died already. The victim then stayed standing without health.
 
 **1.0.3** also reads `XorberaxLegacy.json` from `CoopSettingsSync\Settings` on the server, and that file comes first.
 
@@ -140,7 +148,7 @@ Coop is there. Without Coop the second DLL is never loaded.
 
 ## Automated tests
 
-172 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
+188 checks, plus 8 for a missing or different Coop version. They run this module's packaged DLL.
 
 - **Real:** the game's heroes, towns, rosters, gold, crime, renown and war code and its save system; Harmony; Xorberax's
   Legacy; Coop's player registry, crime service, message broker, serializer, packet handler, and its patches on gold,

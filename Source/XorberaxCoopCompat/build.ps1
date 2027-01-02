@@ -15,6 +15,8 @@ $needed = @(
     (Join-Path $GameBin 'TaleWorlds.CampaignSystem.dll'),
     (Join-Path $GameBin 'TaleWorlds.ObjectSystem.dll'),
     (Join-Path $GameBin 'TaleWorlds.Localization.dll'),
+    (Join-Path $GameBin 'TaleWorlds.DotNet.dll'),
+    (Join-Path $GameBin 'TaleWorlds.Engine.dll'),
     (Join-Path $CoopBin '0Harmony.dll'),
     (Join-Path $CoopBin 'Common.dll'),
     (Join-Path $CoopBin 'GameInterface.dll'),
