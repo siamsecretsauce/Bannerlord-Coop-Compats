@@ -10,12 +10,13 @@ with a dedicated server. Made for **Bannerlord 1.5.7** and **Bannerlord Coop 0.1
 | Patch | What it fixes | Install on | Tested in game? |
 |---|---|---|---|
 | **Coop Banner Colour Fix** 1.1.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopBannerColourFix.zip) · [Source](Source/CoopBannerColourFix) | Banners made with [Banner Editor](https://www.nexusmods.com/mountandblade2bannerlord/mods/4944) are lost or lose their colours after a relog or restart | Server **and** every player | Yes, confirmed by testers |
-| **Xorberax Coop Compat** 1.0.2<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/XorberaxCoopCompat.zip) · [Source](Source/XorberaxCoopCompat) | Xorberax's Legacy: duplicated money and wiped accounts in the banks, plus scholars, troop training and honest work | Server **and** every player | Not yet |
+| **Xorberax Coop Compat** 1.0.2<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/XorberaxCoopCompat.zip) · [Source](Source/XorberaxCoopCompat) | Xorberax's Legacy: duplicated money and wiped accounts in the banks, plus scholars, troop training and honest work | Server **and** every player | Banks, scholars and training yes, also after a server restart. Honest work not yet |
 | **Heal on Kill Fix** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/HealOnKillFix.zip) · [Source](Source/HealOnKillFix) | Heal on Kill: healing by a percentage of damage does nothing. Also fixes it in single player | Only players who want it | Not yet |
 | **Coop Server Mod Runner** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopServerModRunner.zip) · [Source](Source/ServerModRunner) | Auto Resolve Rebalanced and Cultural Integration do nothing on a dedicated server | Server only | Not yet |
 | **Bellum Civile Coop Compat** 1.18.1<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/BellumCivileCoopCompat.zip) · [Source](Source/BellumCivileCoopCompat) | Bellum Civile 1.5.10: every PC ran its own politics. Now the server runs them for everyone. Port of [PlueRyvius's patch](https://github.com/PlueRyvius/ModderLords), no ModderLords needed. [Read this first](Source/BellumCivileCoopCompat/README.md): there is no clean way to remove it from a world later | Server **and** every player | Not yet |
+| **Coop Settings Sync** 1.0.0<br>[Download](https://github.com/siamsecretsauce/Bannerlord-Coop-Compats/raw/main/Downloads/CoopSettingsSync.zip) · [Source](Source/CoopSettingsSync) | Every player has their own mod settings. This gives everyone the host's, for mods in Mod Options and for Useful Companions. Works with the game's own launcher | Server **and** every player | Not yet |
 
-All five pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
+All six pass their automated tests. You still need the original mods. The patches contain nothing from them and don't
 change their files.
 
 ## Install
@@ -45,6 +46,7 @@ No, all of them are made to be added to a world you already play. Back up the sa
 - **Coop Banner Colour Fix:** clan leaders, and rulers whose kingdom banner lost its colours, edit their banner once more.
 - **Xorberax Coop Compat:** bank accounts start empty. Accounts that were only on a player's PC can't be brought over.
 - **Heal on Kill Fix:** nothing changes in the save.
+- **Coop Settings Sync:** nothing changes in the save.
 - **Coop Server Mod Runner:** towns and castles that players already hold count as fully integrated.
 - **Bellum Civile Coop Compat:** titles, councils, factions and laws are made from the world as it is that day. Rebellions
   can start soon, because Bellum's quiet period is only for new worlds. Going back means restoring the backup.

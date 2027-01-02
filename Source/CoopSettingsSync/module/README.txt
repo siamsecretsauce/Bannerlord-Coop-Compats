@@ -1,0 +1,17 @@
+Coop Settings Sync 1.0.0 - for Bannerlord 1.5.7 and Bannerlord Coop 0.1.9
+
+Gives every player the host's mod settings while they are on the server. Works with the game's own launcher.
+
+INSTALL
+1. Copy the folder CoopSettingsSync into the Modules folder of the server (engine\Modules) and of every player's game.
+2. Turn it on everywhere, below Coop.
+3. On the server, put the settings files you want to enforce into this module's Settings folder. SETTINGS.txt in there
+   says which ones.
+
+Players can still open Mod Options, but a changed setting jumps back to the server's. After they leave the server they
+have their own settings again.
+
+It only sets what the mods do on players' PCs. It doesn't make a mod run on the server.
+
+CoopSettingsSync.log in this folder says what was read and sent. Unofficial, GPL-3.0.
+Source: github.com/siamsecretsauce/Bannerlord-Coop-Compats

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- MODULE_DLL, GAME_BIN, COOP_BIN and MODULES_DIR are environment variables. See README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>CoopSettingsSync.Tests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS8632;NU1701;MSB3277;SYSLIB0050</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Reference Include="CoopSettingsSync" HintPath="$(MODULE_DLL)" Private="false" />
+    <Reference Include="CoopSettingsSync.Core" HintPath="$([System.IO.Path]::GetDirectoryName($(MODULE_DLL)))/CoopSettingsSync.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(GAME_BIN)/TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(GAME_BIN)/TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.Localization" HintPath="$(GAME_BIN)/TaleWorlds.Localization.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(GAME_BIN)/TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.MountAndBlade" HintPath="$(GAME_BIN)/TaleWorlds.MountAndBlade.dll" Private="false" />
+    <Reference Include="TaleWorlds.CampaignSystem" HintPath="$(GAME_BIN)/TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="Common" HintPath="$(COOP_BIN)/Common.dll" Private="false" />
+    <Reference Include="GameInterface" HintPath="$(COOP_BIN)/GameInterface.dll" Private="false" />
+    <Reference Include="Coop.Core" HintPath="$(COOP_BIN)/Coop.Core.dll" Private="false" />
+    <Reference Include="LiteNetLib" HintPath="$(COOP_BIN)/LiteNetLib.dll" Private="false" />
+    <Reference Include="Autofac" HintPath="$(COOP_BIN)/Autofac.dll" Private="false" />
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces" HintPath="$(COOP_BIN)/Microsoft.Bcl.AsyncInterfaces.dll" Private="false" />
+    <Reference Include="protobuf-net.Core" HintPath="$(COOP_BIN)/protobuf-net.Core.dll" Private="false" />
+    <Reference Include="MCMv5" HintPath="$(MODULES_DIR)/Bannerlord.MBOptionScreen/bin/Win64_Shipping_Client/MCMv5.dll" Private="false" />
+    <Reference Include="NoHarmony2" HintPath="$(MODULES_DIR)/UsefulCompanions/bin/Win64_Shipping_Client/NoHarmony2.dll" Private="false" />
+  </ItemGroup>
+</Project>
