@@ -119,6 +119,20 @@ static class Tests
         On(Pc);
     }
 
+    static void SharedFolder(string module)
+    {
+        string shared = Path.Combine(Path.GetDirectoryName(module), "CoopSettingsSync"), folder = Path.Combine(shared, "Settings", "Global", "XorberaxLegacy");
+        Ok(Rules.ReadForServer().Int("LoanTerm") == 5, "without Coop Settings Sync the module's own file counts");
+        Directory.CreateDirectory(folder);
+        try
+        {
+            Ok(Rules.ReadForServer().Int("LoanTerm") == 5, "also when its folder has no such file");
+            File.WriteAllText(Path.Combine(folder, "XorberaxLegacy.json"), "{ \"LoanTerm\": 9 }");
+            Ok(Rules.ReadForServer().Int("LoanTerm") == 9, "a file in the folder of Coop Settings Sync comes first");
+        }
+        finally { Directory.Delete(shared, true); }
+    }
+
     static void NextHour()
     {
         Pass(1);
@@ -137,6 +151,7 @@ static class Tests
         try
         {
             Part("Setup", Setup);
+            Part("Shared settings folder", () => SharedFolder(module));
             Part("Messages", Messages);
             Part("No answer from a server without the module", Silence);
             Part("Joining", Joining);

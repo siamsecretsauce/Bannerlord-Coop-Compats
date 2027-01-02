@@ -4,14 +4,14 @@ Makes [Bellum Civile](https://www.nexusmods.com/mountandblade2bannerlord/mods/10
 
 | | Version |
 |---|---|
-| This module | 1.18.2 |
+| This module | 1.18.3 |
 | Bellum Civile | 1.5.10 only |
 | Bannerlord | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 
 This is an unofficial port of **Bellum Civile Coop Compat 1.17.2 by [PlueRyvius](https://github.com/PlueRyvius/ModderLords)**, who designed and wrote nearly all of it. That version was made for Bellum 1.5.9. This one is for 1.5.10 and doesn't need ModderLords. [CHANGES.md](CHANGES.md) lists what was changed. The changes were written with Claude.
 
-**It has not been played in a real session yet.** The automated tests pass with the real mod, game and Coop files. Back up your world before you try it.
+**It doesn't work on a live server yet: no world loads with it, and the cause isn't found.** The automated tests pass with the real mod, game and Coop files. Back up your world before you try it.
 
 ## What it does
 

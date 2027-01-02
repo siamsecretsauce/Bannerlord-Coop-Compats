@@ -4,7 +4,7 @@ using System.Reflection;
 using MCM.Abstractions;
 using MCM.Abstractions.Base;
 
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 
 namespace CoopServerModRunner
 {

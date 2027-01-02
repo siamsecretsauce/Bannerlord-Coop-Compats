@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -129,16 +130,27 @@ namespace XorberaxCoopCompat
             return rules;
         }
 
-        /// <summary>This module's Settings folder first, then where the settings menu saves on this PC, then the mod's defaults.</summary>
+        private static IEnumerable<string> Shared(string name)
+        {
+            try
+            {
+                string folder = Path.Combine(Path.GetDirectoryName(Log.ModuleFolder()), "CoopSettingsSync", "Settings");
+                if (Directory.Exists(folder)) return Directory.GetFiles(folder, name, SearchOption.AllDirectories).OrderByDescending(f => f, StringComparer.Ordinal);
+            }
+            catch (Exception e) { Log.Line("could not look into the folder of Coop Settings Sync: " + e.Message); }
+            return new string[0];
+        }
+
+        /// <summary>The shared folder of Coop Settings Sync first, then this module's Settings folder, then where the settings menu saves on this PC, then the mod's defaults.</summary>
         internal static Rules ReadForServer()
         {
             var rules = new Rules();
             string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string[] files =
+            string[] files = Shared("XorberaxLegacy.json").Concat(new[]
             {
                 Path.Combine(Log.ModuleFolder(), "Settings", "XorberaxLegacy.json"),
                 Path.Combine(documents, "Mount and Blade II Bannerlord", "Configs", "ModSettings", "Global", "XorberaxLegacy", "XorberaxLegacy.json")
-            };
+            }).ToArray();
             foreach (string file in files)
             {
                 try

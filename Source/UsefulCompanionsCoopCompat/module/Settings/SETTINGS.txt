@@ -1,11 +1,15 @@
 Only used on the server. Restart the server after a change.
 
-UsefulCompanionsCoopCompat.ini   switches each part of this module on or off.
+UsefulCompanionsCoopCompat.ini   switches each part of this module on or off. It always stays in this folder.
 
-The mod's own settings: copy config.xml from your PC into this folder. It is in
-   Documents\Mount and Blade II Bannerlord\Configs\ModSettings\UsefulCompanions
-Without it, the server uses the file that Coop Settings Sync has for the mod, then the one of the Windows user that runs the
-server, then the mod's defaults. These settings count here: UC_party_size_model, UC_prosperity_model, UC_clan_tier_model,
-clan_member_limit_boost, clan_party_limit_boost, caravanXP_to_player.
+config.xml, the mod's own settings:
+   NOT NEEDED HERE IF YOU USE COOP SETTINGS SYNC. Put the whole UsefulCompanions folder into CoopSettingsSync\Settings on the
+   server instead. If the file is in both places, the one in CoopSettingsSync counts.
 
-Give every player the same config.xml, or the limits they see differ from the server's. Coop Settings Sync does that for you.
+   Without Coop Settings Sync, copy config.xml from your PC into this folder. It is in
+      Documents\Mount and Blade II Bannerlord\Configs\ModSettings\UsefulCompanions
+   Without it, the server uses the file of the Windows user that runs the server, then the mod's defaults. Then give every
+   player the same config.xml too, or the limits they see differ from the server's.
+
+These settings count on the server: UC_party_size_model, UC_prosperity_model, UC_clan_tier_model, clan_member_limit_boost,
+clan_party_limit_boost, caravanXP_to_player.

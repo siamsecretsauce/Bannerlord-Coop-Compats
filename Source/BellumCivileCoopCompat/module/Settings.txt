@@ -1,3 +1,8 @@
-Put BellumCivileSettings_v1.json from a player's PC in this folder on the server. You find it in
-Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\BellumCivile
-Restart the server after a change. This folder does nothing on players' PCs.
+NOT NEEDED IF YOU USE COOP SETTINGS SYNC. Put the file into CoopSettingsSync\Settings on the server instead and leave this folder
+as it is. If the file is in both places, the one in CoopSettingsSync counts.
+
+Without Coop Settings Sync: copy BellumCivileSettings_v1.json from your PC into this folder on the server. It is in
+   Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\BellumCivile
+Without it, the server uses the file of the Windows user that runs the server, then Bellum's defaults.
+
+Only used on the server. Restart the server after a change.

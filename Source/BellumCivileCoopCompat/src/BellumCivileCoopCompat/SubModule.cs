@@ -117,6 +117,7 @@ namespace BellumCivileCoopCompat
             catch (Exception ex) { Log("Votes not set up: " + ex.GetBaseException().Message); }
             // Before a session can start: Coop looks for handlers and messages once, when it builds one.
             Agency.LoadNet();
+            LoadWatch.Start();
         }
 
         // Every 3 seconds, on the main thread, while a campaign runs.
@@ -124,6 +125,7 @@ namespace BellumCivileCoopCompat
         {
             base.OnApplicationTick(dt);
             if (!_patched) Setup();
+            LoadWatch.Tick();
             try { Agency.Tick(); }
             catch (Exception ex) { Log("Agency tick failed: " + ex.GetBaseException().Message); }
             if (Campaign.Current == null || DateTime.UtcNow < _nextTick)

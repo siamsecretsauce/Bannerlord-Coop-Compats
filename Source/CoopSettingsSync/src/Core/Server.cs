@@ -23,6 +23,8 @@ namespace CoopSettingsSync
         private static Server _running;
         private static string _files;
         private static double _nextLook;
+        private static readonly HashSet<string> _here = new HashSet<string>();
+        private static readonly Dictionary<string, Target> _targets = new Dictionary<string, Target>();
 
         /// <summary>Never changed after it is set, because the network's own thread sends it.</summary>
         private static volatile CssSettings _now = new CssSettings { Protocol = Protocol, Stamp = "", Groups = new List<CssGroup>() };
@@ -67,9 +69,49 @@ namespace CoopSettingsSync
             double now = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
             if (now < _nextLook) return;
             _nextLook = now + 5;
-            if (!Look()) return;
+            bool changed = Look();
+            UseHere();
+            if (!changed) return;
             INetwork network;
             if (ContainerProvider.TryResolve<INetwork>(out network)) network.SendAll(_now);
+        }
+
+        /// <summary>
+        /// Mods that run on the server use the same files, and not the settings saved on the PC the server runs on. Only for mods in Mod
+        /// Configuration Menu that are there; nothing is saved. Looked at every time, because a mod can load its settings later.
+        /// </summary>
+        internal static void UseHere()
+        {
+            foreach (CssGroup group in _now.Groups)
+            {
+                if (group.Kind != "mcm") continue;
+                try
+                {
+                    Target target;
+                    if (!_targets.TryGetValue(group.Id, out target) || !target.Current)
+                    {
+                        _targets.Remove(group.Id);
+                        target = Target.Find(group.Kind, group.Id);
+                        if (target == null) continue;
+                        _targets[group.Id] = target;
+                    }
+                    int changed = 0;
+                    for (int i = 0; i < group.Keys.Count; i++)
+                    {
+                        Slot slot;
+                        if (!target.Slots.TryGetValue(group.Keys[i], out slot)) continue;
+                        try
+                        {
+                            if (slot.Same(group.Values[i])) continue;
+                            slot.Put(group.Values[i]);
+                            changed++;
+                        }
+                        catch (Exception e) { Log.Once("here/" + group.Id + "/" + group.Keys[i], group.Id + ": " + group.Keys[i] + " can't be set to " + group.Values[i] + " on this server: " + e.GetBaseException().Message); }
+                    }
+                    if (_here.Add(group.Id) || changed > 0) Log.Line(target.Name + ": this server uses the file in the Settings folder too (" + changed + " settings were different).");
+                }
+                catch (Exception e) { Log.Once("here/" + group.Id, group.Id + ": its settings on this server can't be reached: " + e.GetBaseException().Message); }
+            }
         }
 
         /// <summary>True when the files have changed.</summary>
@@ -84,7 +126,7 @@ namespace CoopSettingsSync
             List<CssGroup> groups = SettingsFiles.Read(Folder, Log.Line);
             // That module brings its own rules, and two hands on the same settings would fight.
             if (groups.RemoveAll(g => g.Kind == "mcm" && g.Id == "XorberaxLegacy" && AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "XorberaxCoopCompat")) > 0)
-                Log.Line("XorberaxLegacy.json is left to Xorberax Coop Compat. Put the file into that module's Settings folder instead.");
+                Log.Line("XorberaxLegacy.json: Xorberax Coop Compat reads this file itself (from version 1.0.3) and sends its rules to the players.");
             _now = new CssSettings { Protocol = Protocol, Stamp = Guid.NewGuid().ToString("N"), Groups = groups };
             if (groups.Count == 0) Log.Line("no settings files in " + Folder + ", so every player keeps their own settings.");
             else Log.Line((first ? "players get " : "changed, players now get ") + groups.Sum(g => g.Keys.Count) + " settings of " + groups.Count + " mods from this server.");

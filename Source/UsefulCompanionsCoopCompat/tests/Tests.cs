@@ -931,6 +931,27 @@ static class Tests
             Ok(names.OrderBy(n => n).SequenceEqual(Options.Names.OrderBy(n => n)), "the file that comes with the module lists every setting");
         }
         else Ok(false, "the module's settings file was not found at " + shipped);
+        // Which file counts.
+        string module = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(typeof(SubModule).Assembly.Location)));
+        string mine = Path.Combine(module, "Settings", "UsefulCompanions", "config.xml"), shared = Path.Combine(Path.GetDirectoryName(module), "CoopSettingsSync"), folder = Path.Combine(shared, "Settings", "ModSettings", "UsefulCompanions");
+        Func<int, string> limit = n => "<properties><clan_member_limit_boost value=\"" + n + "\"/></properties>";
+        Directory.CreateDirectory(Path.GetDirectoryName(mine));
+        string before = File.Exists(mine) ? File.ReadAllText(mine) : null;
+        try
+        {
+            File.WriteAllText(mine, limit(3));
+            Ok(Options.ReadForServer().Mods("clan_member_limit_boost") == 3, "without Coop Settings Sync the module's own folder counts");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(shared, "Settings", "config.xml"), limit(8));
+            Ok(Options.ReadForServer().Mods("clan_member_limit_boost") == 3, "another mod's config.xml in the shared folder is not taken");
+            File.WriteAllText(Path.Combine(folder, "config.xml"), limit(5));
+            Ok(Options.ReadForServer().Mods("clan_member_limit_boost") == 5, "the folder of Coop Settings Sync comes first, in any subfolder");
+        }
+        finally
+        {
+            if (before == null) File.Delete(mine); else File.WriteAllText(mine, before);
+            if (Directory.Exists(shared)) Directory.Delete(shared, true);
+        }
         // The names and defaults of the real mod.
         var loader = World.New(_mod.GetType("UsefulCompanions.UsefulCompanions"));
         var config = (IDictionary)World.Get(loader, "configMod") ?? NewConfig(loader);
