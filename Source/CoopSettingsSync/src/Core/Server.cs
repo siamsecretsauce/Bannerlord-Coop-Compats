@@ -93,13 +93,6 @@ namespace CoopSettingsSync
             "AthleticsExperienceGainedFromFullShift", "BonusPercentageOfPaymentGainedPerWorker", "PaymentLimit", "ProbabilityOfReceivingGift", "MaxGiftQuantity"
         };
 
-        /// <summary>A matter of taste and of the screen, not of the rules.</summary>
-        private static bool Camera(string key)
-        {
-            return key.Contains("Camera") || key.Contains("PositionXOffset") || key.Contains("PositionYOffset") || key.Contains("PositionZOffset")
-                || key == "BearingOffset" || key == "ElevationOffset" || key == "ThirdPersonFieldOfView" || key == "RevertWhenAimingReturnDelay" || key == "TemporaryShoulderSwitchDuration";
-        }
-
         private static int Keep(CssGroup group, Func<string, bool> wanted)
         {
             int removed = 0;
@@ -166,10 +159,17 @@ namespace CoopSettingsSync
             {
                 Assembly compat = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "XorberaxCoopCompat.Core" || a.GetName().Name == "XorberaxCoopCompat");
                 if (compat == null) break;
-                int rules = Keep(group, k => !XorberaxRules.Contains(k)), camera = Keep(group, k => !Camera(k));
-                Log.Line("XorberaxLegacy.json: " + rules + " settings of banks, scholars, training and work are sent by Xorberax Coop Compat, "
-                    + group.Keys.Count + " of its battles from here. " + camera + " camera settings stay each player's own.");
-                if (group.Keys.Count == 0) groups.Remove(group);
+                int rules = Keep(group, k => !XorberaxRules.Contains(k));
+                Log.Line("XorberaxLegacy.json: " + rules + " settings of banks, scholars, training and work are sent by Xorberax Coop Compat.");
+            }
+            Dictionary<string, string[]> personal = Personal.Read(Folder, Log.Line);
+            foreach (CssGroup group in groups.ToList())
+            {
+                CssGroup of = group;
+                string[] own = of.Keys.Where(k => Personal.Is(personal, of, k)).ToArray();
+                Keep(of, k => !Personal.Is(personal, of, k));
+                if (own.Length > 0) Log.Line(of.Id + ": " + of.Keys.Count + " settings are the same for everyone, " + own.Length + " stay each player's own (" + Personal.FileName + "): " + string.Join(", ", own) + ".");
+                if (of.Keys.Count == 0) groups.Remove(of);
             }
             _now = new CssSettings { Protocol = Protocol, Stamp = Guid.NewGuid().ToString("N"), Groups = groups };
             if (groups.Count == 0) Log.Line("no settings files in " + Folder + ", so every player keeps their own settings.");

@@ -24,7 +24,7 @@ namespace DismembermentCoopCompat
         // The battle logic
         private static FieldInfo _config, _ready, _over, _jobs, _job, _parked, _started, _crushJobs, _splitJobs, _split, _woundJobs, _wound, _dentJobs, _dent;
         // Its settings for this battle
-        private static FieldInfo _enabled, _distance, _markDistance, _slowMotion, _living, _livingLegs, _perSecond, _otherMods;
+        private static FieldInfo _enabled, _distance, _markDistance, _slowMotion, _living, _livingLegs, _perSecond, _otherMods, _guts, _gash;
         // Jobs
         private static FieldInfo _jobBlow, _jobSince, _blowBody, _blowCut, _blowOld, _blowAttacker, _blowLiving, _blowTime, _blowTicks, _blowTold, _blowByPlayer, _blowByCompanion, _blowBySide, _blowHero, _blowPlayer, _blowThrow, _blowPart;
         private static FieldInfo _crushBody, _crushBy, _crushTime, _crushBorn, _crushSmash;
@@ -78,6 +78,7 @@ namespace DismembermentCoopCompat
             _enabled = F(config, "Enabled", typeof(bool)); _distance = F(config, "Distance", typeof(float)); _markDistance = F(config, "MarkDistance", typeof(float));
             _slowMotion = F(config, "SlowMotionMode", typeof(int)); _living = F(config, "LivingAmputations", typeof(bool)); _livingLegs = F(config, "LivingLegs", typeof(bool));
             _perSecond = F(config, "CutsPerSecond", typeof(int)); _otherMods = F(config, "OtherMods", typeof(bool));
+            _guts = F(config, "GutSpills", typeof(bool)); _gash = F(config, "BellyGash", typeof(bool));
 
             _jobBlow = F(Job, "Blow", Blow); _jobSince = F(Job, "Since", typeof(float));
             _blowBody = F(Blow, "Body", Body); _blowCut = F(Blow, "Cut", _cut); _blowOld = F(Blow, "Old", typeof(bool)); _blowAttacker = F(Blow, "Attacker", typeof(Agent));
@@ -203,6 +204,14 @@ namespace DismembermentCoopCompat
             _living.SetValue(config, false);
             _livingLegs.SetValue(config, false);
             return was;
+        }
+
+        /// <summary>Guts are spilt at once, without waiting in a list. So they can only be left out altogether, for this PC's soldiers.</summary>
+        internal static void SwitchOffGuts(object cleave)
+        {
+            object config = _config.GetValue(cleave);
+            _guts.SetValue(config, false);
+            _gash.SetValue(config, false);
         }
 
         internal static bool IsArm(object limb) { return limb != null && (bool)_limbArm.GetValue(limb); }

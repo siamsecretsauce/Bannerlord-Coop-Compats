@@ -4,7 +4,7 @@ Lets all players in a Bannerlord Coop battle see the same limb come off with Cle
 
 | | |
 |---|---|
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Cleave Dismemberment | 2.0.0 |
@@ -52,8 +52,11 @@ Dismemberment, below Coop and that mod. Coop compares both, so the server has to
 - `LivingAmputations` (off): allows the mod's "Soldiers who live on". The others see the limb gone, but not the limp.
 - `WoundsAndDents` (on): share wounds and bent armour too.
 
+- `ShowCuts` and `ShowWounds` (on): off hides them on your own screen only. The PC still decides them for the others. Spilt guts of soldiers that your PC
+  runs are then hidden for everyone.
+
 The mod's own settings count on the PC that runs the soldier. For the same chances everywhere, share its settings file with
-Coop Settings Sync.
+Coop Settings Sync 1.1.0 or later: it leaves effects and graphics to each player.
 
 ## Known limits
 

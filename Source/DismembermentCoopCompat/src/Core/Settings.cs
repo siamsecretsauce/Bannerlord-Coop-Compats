@@ -11,6 +11,11 @@ namespace DismembermentCoopCompat
         /// <summary>Open wounds and bent armour are sent to the others too.</summary>
         internal static bool WoundsAndDents = true;
 
+        /// <summary>Off: this player doesn't want to see limbs, heads and bodies come apart. The others still do.</summary>
+        internal static bool ShowCuts = true;
+        /// <summary>The same for open wounds and bent armour.</summary>
+        internal static bool ShowWounds = true;
+
         internal static void Read()
         {
             try
@@ -34,13 +39,15 @@ namespace DismembermentCoopCompat
                 if (!on && !off) Log.Line("settings: '" + text + "' is neither on nor off, so it is ignored.");
                 else if (name.Equals("LivingAmputations", StringComparison.OrdinalIgnoreCase)) LivingAmputations = on;
                 else if (name.Equals("WoundsAndDents", StringComparison.OrdinalIgnoreCase)) WoundsAndDents = on;
+                else if (name.Equals("ShowCuts", StringComparison.OrdinalIgnoreCase)) ShowCuts = on;
+                else if (name.Equals("ShowWounds", StringComparison.OrdinalIgnoreCase)) ShowWounds = on;
                 else Log.Line("settings: '" + name + "' is unknown.");
             }
         }
 
         internal static string Told()
         {
-            return "Settings: LivingAmputations " + (LivingAmputations ? "on" : "off") + ", WoundsAndDents " + (WoundsAndDents ? "on" : "off") + ".";
+            return "Settings: LivingAmputations " + (LivingAmputations ? "on" : "off") + ", WoundsAndDents " + (WoundsAndDents ? "on" : "off") + ", ShowCuts " + (ShowCuts ? "on" : "off") + ", ShowWounds " + (ShowWounds ? "on" : "off") + ".";
         }
     }
 }

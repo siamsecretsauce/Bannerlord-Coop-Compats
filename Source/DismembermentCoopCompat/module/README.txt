@@ -1,4 +1,4 @@
-Dismemberment Coop Compat 1.0.0
+Dismemberment Coop Compat 1.1.0
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Cleave Dismemberment 2.0.0.
 
 Lets all players in a co-op battle see the same limb come off. Without it, only the player whose PC runs the soldier sees it.
@@ -11,6 +11,7 @@ INSTALL
 
 SETTINGS
 DismembermentCoopCompat.ini in this folder. Each player's own file counts on that PC. The mod's own settings are in Mod Options.
+Who doesn't want to see gore sets ShowCuts and ShowWounds to off. The others still see it.
 
 If something doesn't work, send DismembermentCoopCompat.log from this folder and cleave-dismemberment.log from the
 CleaveDismemberment folder, from two players of the same battle.

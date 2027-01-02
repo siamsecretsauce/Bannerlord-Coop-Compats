@@ -195,6 +195,7 @@ static class Tests
             Part("Setup", Setup);
             Part("The server itself", ServerItself);
             Part("Xorberax's file is shared with its compat module", Shared);
+            Part("personal settings", Own);
             Part("Joining", Joining);
             Part("In the world", World);
             Part("The host changes a file", Changes);
@@ -277,7 +278,7 @@ static class Tests
         HostFile(file, "{ \"PaymentLimit\": 400, \"EnableDeadlyCombatMod\": true, \"DamageRetainedPerCut\": 0.8, \"ThirdPersonFieldOfView\": 70, \"EnableShoulderCameraMod\": true, \"OnFootPositionXOffset\": 0.35 }");
         HostLooks();
         Func<string> sent = () => string.Join(",", ((CssSettings)typeof(Server).GetField("_now", Any).GetValue(null)).Groups.Where(g => g.Id == "XorberaxLegacy").SelectMany(g => g.Keys).OrderBy(k => k));
-        Ok(sent().Split(',').Length == 6, "without that module the whole file is sent");
+        Ok(sent() == "DamageRetainedPerCut,EnableDeadlyCombatMod,PaymentLimit", "without that module every rule in the file is sent, but no camera: " + sent());
         System.Reflection.Emit.AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("XorberaxCoopCompat.Core"), System.Reflection.Emit.AssemblyBuilderAccess.Run);
         HostFile(file, "{ \"PaymentLimit\": 401, \"EnableDeadlyCombatMod\": true, \"DamageRetainedPerCut\": 0.8, \"ThirdPersonFieldOfView\": 70, \"EnableShoulderCameraMod\": true, \"OnFootPositionXOffset\": 0.35 }");
         HostLooks();
@@ -287,6 +288,27 @@ static class Tests
         HostLooks();
         Ok(!sent().Contains("Camera") && !sent().Contains("MaxBankBalance") && sent().Contains("DeadlyCombat"), "a whole file: " + sent().Split(',').Length + " settings");
         File.Delete(Path.Combine(_folder, file));
+        HostLooks();
+    }
+
+    /// <summary>Cameras, messages and effects stay each player's own. The host can change the list.</summary>
+    static void Own()
+    {
+        Func<string, string> sent = id => string.Join(",", ((CssSettings)typeof(Server).GetField("_now", Any).GetValue(null)).Groups.Where(g => g.Id == id).SelectMany(g => g.Keys).OrderBy(k => k));
+        string list = Path.Combine(_folder, "PersonalSettings.txt");
+        Ok(File.Exists(list) && File.ReadAllText(list).Replace("\r", "") == Personal.Standard.Replace("\r", ""), "a missing list is written down for the host");
+        HostFile("DeliriumBL_v1.json", "{ \"LogOn\": true, \"CameraFall\": true, \"KickForce\": 2.0, \"MaxBodies\": 32 }");
+        HostFile("AIKickNBash.json", "{ \"EnableDebugLog\": true }");
+        HostLooks();
+        Ok(sent("DeliriumBL_v1") == "KickForce", "names and stars: only the rule is left (" + sent("DeliriumBL_v1") + ")");
+        Ok(sent("AIKickNBash") == "", "a file with nothing but personal settings isn't sent");
+        File.WriteAllText(list, "Everything: is a rule now.\nSome text: more\n deliriumbl_V1 : kick*\n");
+        HostLooks();
+        Ok(sent("DeliriumBL_v1") == "CameraFall,LogOn,MaxBodies" && sent("AIKickNBash") == "EnableDebugLog", "a changed list counts right away, without a restart");
+        Func<string, string, bool> fits = (name, key) => Personal.Is(Personal.Parse("M: " + name), new CssGroup { Id = "M" }, key);
+        Ok(fits("*Camera*", "EnableShoulderCameraMod") && fits("Camera*", "Camera") && !fits("Camera*", "MyCamera") && fits("a*b*c", "aXbYbc") && !fits("a*b*c", "aXbYb") && !fits("Distance", "MarkDistance") && fits("*", ""), "stars stand for any letters, and whole names only");
+        foreach (string f in new[] { "DeliriumBL_v1.json", "AIKickNBash.json" }) File.Delete(Path.Combine(_folder, f));
+        File.WriteAllText(list, Personal.Standard);
         HostLooks();
     }
 

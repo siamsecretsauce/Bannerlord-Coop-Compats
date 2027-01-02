@@ -71,6 +71,7 @@ namespace DismembermentCoopCompat
                 battle.Near = Mod.Near(cleave);
                 Coop.NewBattle();
                 bool slow = Mod.SwitchOffSlowMotion(cleave), living = !Settings.LivingAmputations && Mod.SwitchOffLivingAmputations(cleave);
+                if (Hidden(false)) Mod.SwitchOffGuts(cleave);
                 Log.Line("co-op battle: cuts are shared with the other players." + (slow ? " The mod's slow motion is off." : "") + (living ? " Living amputations are off (see DismembermentCoopCompat.ini)." : ""));
             }
             return battle;
@@ -166,13 +167,16 @@ namespace DismembermentCoopCompat
                 bool mark = Mod.IsMark(job);
                 Vec3 at = man.Position;
                 if ((!mark || Settings.WoundsAndDents) && SomeoneNear(battle, at, mark)) Tell(battle, job, man);
-                if (!man.IsMainAgent && at.Distance(eye) > (mark ? battle.Near : battle.Far))
+                if (Hidden(mark) || !man.IsMainAgent && at.Distance(eye) > (mark ? battle.Near : battle.Far))
                 {
                     Mod.TakeOut(cleave, job);
                     Count(battle, "only for others");
                 }
             }
         }
+
+        // Who lives on without a limb really has lost it, so that is always shown.
+        private static bool Hidden(bool mark) { return mark ? !Settings.ShowWounds : !Settings.ShowCuts && !Settings.LivingAmputations; }
 
         private static void Tell(Battle battle, object job, Agent man)
         {
@@ -248,6 +252,7 @@ namespace DismembermentCoopCompat
             var kind = (Shape)next.What.Kind;
             bool mark = kind == Shape.Wound || kind == Shape.Dent;
             if (mark && !Settings.WoundsAndDents) return "switched off";
+            if (Hidden(mark)) return "this player doesn't want to see it";
             if (!man.IsMainAgent && man.Position.Distance(cleave.Mission.Scene.LastFinalRenderCameraPosition) > (mark ? battle.Near : battle.Far)) return "too far away";
             Agent by = next.What.By != null && next.What.By.Length == 16 ? Coop.ManOf(new Guid(next.What.By)) : null;
             _receiving = true;

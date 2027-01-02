@@ -8,8 +8,8 @@ using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 using TaleWorlds.ObjectSystem;
 
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 [assembly: AssemblyTitle("Dismemberment Coop Compat")]
 [assembly: AssemblyProduct("Dismemberment Coop Compat")]
 [assembly: AssemblyCompany("siamsecretsauce")]

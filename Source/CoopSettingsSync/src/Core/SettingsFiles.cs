@@ -25,6 +25,8 @@ namespace CoopSettingsSync
                 var info = new FileInfo(file);
                 text.Append(file.Substring(folder.Length)).Append('|').Append(info.Length).Append('|').Append(info.LastWriteTimeUtc.Ticks).Append('\n');
             }
+            var personal = new FileInfo(Path.Combine(folder, Personal.FileName));
+            if (personal.Exists) text.Append(personal.Length).Append('|').Append(personal.LastWriteTimeUtc.Ticks);
             return text.ToString();
         }
 

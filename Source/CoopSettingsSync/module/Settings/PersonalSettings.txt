@@ -1,0 +1,16 @@
+Settings that stay each player's own, even if they are in one of the files in this folder.
+Everything that isn't listed here is the same for everyone. Only used on the server.
+
+One mod per line: the name of its file without .json (or its folder), a colon, then the settings as they are called in that file.
+A star stands for any letters. To give everyone your value, delete a name here. A saved change counts within a few seconds.
+Lines without a colon, such as these, are only text.
+
+XorberaxLegacy: *Camera*, *PositionXOffset, *PositionYOffset, *PositionZOffset, BearingOffset, ElevationOffset, ThirdPersonFieldOfView, RevertWhenAimingReturnDelay, TemporaryShoulderSwitchDuration
+HealOnKill_v1: log*, debugMessages
+PerfectFireArrows_MCM: AimingEffectForPlayer, BurningEffectForPlayer
+ReinforcementSystem_MCM: EnableDebugMode, ShowReinforcementPopup, PlayHornOnArrival, PlayBanditTaunt, EnableDynamicBattleMusic
+AIKickNBash: EnableDebugLog
+DeliriumBL_v1: LogOn, LogDetail, Camera*, PhysicsInViewOnly, MaxBodies, CorpsesFade, CorpseFadeSeconds, KeepCorpsesNoFade, CorpseKeepMax
+BellumCivileSettings_v1: ShowDebugMessagesInGame, BellumCivileNotifications, EnableWarScoreMapWidget, EnableClientStateMapWidget
+UsefulCompanions: disable_companion_complains
+CleaveDismemberment_v1: PlayerCanBeCut, SlowMotion*, BloodBurstFX, CleaveAudioFX, StumpSpurts, ArterySpray, BrainBits, HalfCutOrgans, BakedCutFaces, CutRoughness, HelmetClothSim, TextureQuality, DetailTier, DetailDistance, PieceCullDistance, FrameBudgetMs, MaxParts, UnlimitedParts, PartSeconds, PartsStay, Distance, MarkDistance, GoreSeconds, GutsStayWithBody, MostGuts, SeaRollSeconds, VerboseLog

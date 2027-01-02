@@ -195,6 +195,19 @@ static class Tests
         Ok(!b.Anna.Look().Any(j => j.StartsWith("Cut")), "nobody loses a limb alive by default");
         Clear(b);
 
+        b.Man("quiet1", "anna", 1, 4); b.Man("quiet2", "anna", 2, 4); b.Man("quiet3", "ben", 3, 4); b.Tick(0.1f);
+        b.Anna.Do("setting ShowCuts false"); b.Anna.Do("setting ShowWounds false");
+        b.Anna.Do("strike anna quiet1 forearm 150"); b.Tick(0.2f); b.Tick(0.1f);
+        Ok(b.Anna.Look().Count == 0 && Shape(b.Ben.Look(), "Cut", "quiet1") != null && Shape(b.Cleo.Look(), "Cut", "quiet1") != null, "Anna has hidden cuts: her PC shows none, and the others still see what it decides");
+        Clear(b);
+        b.Cleo.Do("strike cleo quiet2 forearm 30"); b.Tick(0.2f); b.Tick(0.1f);
+        Ok(b.Anna.Look().Count == 0 && Shape(b.Ben.Look(), "Wound", "quiet2") != null, "wounds too");
+        Clear(b);
+        b.Ben.Do("strike ben quiet3 forearm 150"); b.Tick(0.2f); b.Tick(0.1f);
+        Ok(b.Anna.Look().Count == 0 && Shape(b.Cleo.Look(), "Cut", "quiet3") != null, "and nothing from the others is shown to her");
+        b.Anna.Do("setting ShowCuts true"); b.Anna.Do("setting ShowWounds true");
+        Clear(b);
+
         b.Man("bensman", "ben", 5, 2);
         b.Anna.Do("strike anna bensman forearm 150"); b.Tick(0.2f); b.Tick(0.1f);
         Same(b, "bensman", "a soldier of Ben's PC, killed by the host");
