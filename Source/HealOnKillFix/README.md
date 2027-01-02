@@ -40,7 +40,7 @@ Keep the mod's AI healing options off in co-op.
 
 ## Testing so far
 
-8 automated checks pass with the real mod and game files. It has not been confirmed in a real battle yet.
+8 automated checks pass with the real mod and game files. Healing by fixed HP and by percentage is confirmed in game.
 
 ## Build
 
