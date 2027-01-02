@@ -13,9 +13,8 @@ Last updated: 2 January 2027. Bannerlord 1.5.7, Bannerlord Coop 0.1.9.
 ### Dismemberment Coop Compat 1.1.0 (with Cleave Dismemberment)
 
 - [x] No stalls or crashes on the server and on the player's PC: 5 battles with one player, up to about 1000 men and horses
-- [ ] **Problem:** limbs and gore show on your own screen. None was seen, but the mod's log says it made 5 cuts in the first battle and 16 in the last, nearly all on heads
-  - The "Realistic" preset was on in the second battle: no cuts at all. Part of it was still on in the last one ("Smallest hit that cuts" and "Damage beyond the kill" have to be 0)
-  - Next: switch on "Test mode: every cut happens", kill somebody close up, and look at the body. Then the same in a custom battle without Coop
+- [x] Gore shows on your own screen: blood, death animations and split heads, in a custom battle and on the server
+- [ ] A long battle runs smoothly with "Test mode: every cut happens" off. With it on, a large battle got slow
 - [ ] Two players see the same limb come off the same man
 - [ ] The mod's settings come from the server (`CleaveDismemberment_v1.json` in Coop Settings Sync)
 
@@ -35,7 +34,7 @@ Last updated: 2 January 2027. Bannerlord 1.5.7, Bannerlord Coop 0.1.9.
 
 ### Coop Reinforcements 1.0.0
 
-- [ ] Nearby parties join a battle that players are fighting
+- [x] Nearby parties of the AI join a battle that players are fighting, also while it is in progress
 - [ ] They arrive on the right side, and the battle ends normally
 
 ### Useful Companions Coop Compat 1.0.2
