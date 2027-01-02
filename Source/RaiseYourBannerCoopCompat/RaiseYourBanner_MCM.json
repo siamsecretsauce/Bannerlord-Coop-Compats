@@ -1,0 +1,20 @@
+{
+  "AttackerInSiege": true,
+  "DefenderInSiege": true,
+  "MinLevel": 6,
+  "MaxLevel": 99,
+  "Infantry2": 7,
+  "Archer2": 7,
+  "Cavalry2": 5,
+  "HorseArcher2": 5,
+  "Etc2": 7,
+  "Infantry": 17,
+  "Archer": 17,
+  "Cavalry": 13,
+  "HorseArcher": 13,
+  "Etc": 17,
+  "RYBMode": true,
+  "SpawnedBearerNoAttack": true,
+  "DropPercentage": 30,
+  "UseSpearBannerAsWeapon": true
+}

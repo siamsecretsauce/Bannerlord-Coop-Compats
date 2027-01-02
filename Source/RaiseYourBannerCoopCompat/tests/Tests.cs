@@ -10,7 +10,9 @@ class Soldier
 {
     public string Id, Troop, Controller, State, Items, Shown, Cloth, Origin;
     public int Seed, Main, Off, Drops;
-    public bool Known;
+    public bool Known, Strikes;
+    public string Party;
+    public bool Extra => Troop == "ryb_banner_bearer";
     public string[] Slots;
     public bool Large => Slots[4].StartsWith("RYB_malfoy_banner") || Slots[4].StartsWith("RYT_");
     public bool Pennant => Slots[4].StartsWith("RYB_small_");
@@ -23,7 +25,7 @@ class Soldier
     {
         string[] p = line.Split(' ');
         Id = p[0]; Seed = int.Parse(p[1]); Troop = p[2]; Controller = p[3]; State = p[4]; Main = int.Parse(p[5]); Off = int.Parse(p[6]); Drops = int.Parse(p[7]);
-        Items = p[8]; Shown = p[9]; Cloth = p[10]; Origin = p[11]; Known = bool.Parse(p[12]);
+        Items = p[8]; Shown = p[9]; Cloth = p[10]; Origin = p[11]; Known = bool.Parse(p[12]); Strikes = bool.Parse(p[13]); Party = p[14];
         Slots = Items.Split(',');
     }
 }
@@ -157,6 +159,9 @@ static class Tests
         Clones();
         Rearmed();
         Together();
+        Extras();
+        ExtrasLeft();
+        ExtrasLimits();
         Order();
         Ratios();
         Siege();
@@ -238,8 +243,8 @@ static class Tests
 
     static void Together()
     {
-        Part("With it: three PCs, one battle");
-        using var b = new Battle("patched", "anna", "ben", "cleo");
+        Part("With it, \"Spawn Banner Bearers\" (RYB mode) off: soldiers carry the banners. Three PCs, one battle");
+        using var b = new Battle("patched", "anna", "ben", "cleo").Set("RYBMode", "false");
         b.Open("");
         Ok(b.Anna.Ask("told") == "CoopBattleDeploymentMissionController,CoopSide,Banners", "the mod's battle code is out, this module's is in");
         Army(b);
@@ -297,13 +302,127 @@ static class Tests
         Ok(log.Contains("battle over. Given by this PC: ") && !log.Contains("ERROR"), "the log counts them: " + log.Split('|').Last(l => l.Contains("battle over")).Trim());
     }
 
+    static void Extras()
+    {
+        Part("With it, \"Spawn Banner Bearers\" (RYB mode) on, its default: extra bearers. Three PCs, one battle");
+        using var b = new Battle("patched", "anna", "ben", "cleo");
+        b.Open("");
+        Army(b); b.Field(b.Cleo, 7000, 60, "footman", "attacker", "cleo"); b.Field(b.Anna, 8300, 60, "footman", "defender", "bandits"); b.Field(b.Anna, 8400, 60, "recruit", "defender", "lord");
+        b.Pump();
+        int all = ArmySize + 180;
+        Ok(b.All.All(p => p.Look().All(s => !s.Extra && !s.Large)), "nobody is added while the players deploy, as in the mod");
+        b.Begin();
+        var views = b.All.Select(p => p.Look()).ToList();
+        List<Soldier> men = views[1];
+        int extra = men.Count(s => s.Extra);
+        Console.WriteLine($"        {all} soldiers, {extra} extra bearers. Run by " + string.Join(", ", b.All.Select((p, i) => p.Name + ": " + views[i].Count(s => s.Extra && s.Controller == "AI"))) + ".");
+        Ok(extra > 15 && views.All(v => v.Count == all + extra), "the same number on all three PCs");
+        Ok(views.Sum(v => v.Count(s => s.Extra && s.Controller == "AI")) == extra, "each is run by one PC and is a copy on the others");
+        Ok(views[1].Where(s => s.Extra && s.Controller == "AI").All(s => s.Party == "ben") && views[2].Where(s => s.Extra && s.Controller == "AI").All(s => s.Party == "cleo") && views[0].Where(s => s.Extra && s.Controller == "AI").All(s => s.Party == "anna" || s.Party == "lord"), "every PC adds them for its own soldiers only");
+        Ok(views.All(v => v.All(s => s.Known)), "Coop knows them all: no ghosts");
+        Ok(b.Differ().Count == 0, "everybody has the same weapons, banner, cloth and looks on all three PCs");
+        Ok(men.Where(s => s.Extra).All(s => s.Large && s.Slots.Contains("vlandia_sword_1_t2")) && men.Where(s => s.Large).All(s => s.Extra), "every extra man has a sword and a large banner, and no soldier gave up his weapons");
+        Ok(men.Any(s => !s.Extra && s.Pennant) && men.Any(s => !s.Extra && s.OnSpear), "small banners are still carried by soldiers");
+        Ok(men.Where(s => s.Seed >= 8300 && s.Seed < 8500).All(s => s.Plain) && !men.Any(s => s.Extra && s.Party == "bandits"), "none for bandits and recruits");
+        var party = men.ToDictionary(s => s.Id, s => s.Party);
+        Ok(views.All(v => v.All(s => s.Party == party[s.Id])) && men.Where(s => s.Extra).Select(s => s.Party).Distinct().Count() == 4, "he belongs to the same party on every PC, so he has its colours and leaves with it");
+        Ok(men.Where(s => s.Extra && s.Party == "ben").All(s => s.Cloth.StartsWith("2.")) && men.Where(s => s.Extra && s.Party == "lord").All(s => s.Cloth.StartsWith("4.")), "and carries the banner of that party's leader");
+        Ok(men.Where(s => s.Extra).All(s => s.Seed == 0), "his number is 0, which no soldier on the server has");
+        for (int i = 0; i < 3; i++) Ok(views[i].Where(s => s.Extra && s.Controller == "AI").All(s => s.Off == 4), b.All[i].Name + ": hers hold the banner up");
+        var (moves, stuck, _) = b.Move();
+        Ok(stuck == 0 && moves == 2 * (all + extra), $"all {moves} copies can make the move their owner sends, none is stuck");
+        Ok(views.All(v => v.Where(s => s.Extra && s.Controller == "AI").All(s => !s.Strikes)) && views[0].Where(s => !s.Extra && s.Controller == "AI").All(s => s.Strikes), "extra bearers don't attack, everybody else does");
+
+        Part("  Reinforcements");
+        b.Field(b.Anna, 40000, 120, "footman", "defender", "lord"); b.Pump();
+        foreach (Player p in b.All) p.Do("tick");
+        b.Pump();
+        List<Soldier> now = b.Cleo.Look();
+        int more = now.Count(s => s.Extra) - extra;
+        Ok(more > 2 && now.Count == all + 120 + extra + more && now.All(s => s.Known), $"bring {more} more bearers");
+        Ok(b.Differ().Count == 0 && b.Move().Stuck == 0 && b.Ben.Look().Count == now.Count && b.Anna.Look().Count == now.Count, "the same on every PC, none stuck, no ghosts");
+
+        Part("  Blows and death");
+        Soldier target = b.Anna.Look().First(s => s.Extra && s.Controller == "AI");
+        int before = int.Parse(b.Anna.Ask("hits"));
+        b.Ben.Do("ghosthit " + target.Id + " known"); b.Ben.Do("ghosthit " + target.Id + " known"); b.Pump();
+        Ok(int.Parse(b.Anna.Ask("hits")) == before + 2, "Ben's soldiers hit a bearer that Anna's PC runs: she takes the health off");
+        b.Ben.Do("ghosthit " + target.Id + " known"); b.Pump();
+        foreach (Player p in b.All) { Soldier him = p.Look().Single(s => s.Id == target.Id); Ok(him.State == "Killed" && him.Drops == 1, p.Name + ": the third blow kills him, and his banner falls once"); }
+        foreach (Player p in b.All) Ok(p.Look().Count(s => s.State == "Killed") == 1, p.Name + ": nobody else died");
+        foreach (Player p in b.All) p.Do("end");
+        string log = b.Anna.Ask("log");
+        Ok(log.Contains("to extra bearers") && !log.Contains("ERROR"), "the log counts them: " + log.Split('|').Last(l => l.Contains("battle over")).Trim());
+    }
+
+    static void ExtrasLeft()
+    {
+        Part("Extra bearers when somebody leaves or joins late");
+        using var b = new Battle("patched", "anna", "ben", "cleo");
+        b.Open("", b.Anna, b.Ben); Army(b); b.Field(b.Ben, 6200, 100, "footman", "attacker", "ben"); b.Begin();
+        int extra = b.Anna.Look().Count(s => s.Extra);
+        b.Anna.Do("adopt ben"); b.In.Remove(b.Ben);
+        List<Soldier> anna = b.Anna.Look();
+        Ok(anna.Any(s => s.Extra && s.Party == "ben") && anna.Where(s => s.Extra).All(s => s.Controller == "AI" && !s.Strikes), "Anna's PC takes over Ben's. They still don't attack");
+        b.Open("", b.Cleo); b.Cleo.Do("commit"); b.Anna.Do("join cleo"); b.Pump();
+        List<Soldier> cleo = b.Cleo.Look();
+        Ok(cleo.Count == ArmySize + 100 + extra && cleo.Count(s => s.Extra) == extra, $"Cleo joins late and has all {extra}");
+        b.Cleo.Do("deployed"); b.Pump();
+        Ok(b.Cleo.Look().Count == cleo.Count && b.Differ().Count == 0 && b.Move().Stuck == 0, "her PC adds none for them, and none is stuck");
+
+        Part("Extra bearers that may attack, and different settings");
+        using var c = new Battle("patched", "anna", "ben").Set("SpawnedBearerNoAttack", "false");
+        c.Ben.Do("set RYBMode false");
+        c.Open(""); Army(c); c.Field(c.Ben, 6200, 100, "footman", "attacker", "ben"); c.Begin();
+        anna = c.Anna.Look();
+        Ok(anna.Any(s => s.Extra) && anna.Where(s => s.Extra).All(s => s.Strikes && s.Party != "ben") && anna.Any(s => s.Large && !s.Extra && s.Party == "ben") && !anna.Any(s => s.Large && !s.Extra && s.Party != "ben"), "Anna's parties get extra men, Ben's own soldiers carry theirs: everybody's own setting counts");
+        Ok(c.Ben.Look().Count == anna.Count && c.Ben.Look().Select(s => s.Id + s.Items + s.Cloth).OrderBy(x => x).SequenceEqual(anna.Select(s => s.Id + s.Items + s.Cloth).OrderBy(x => x)) && c.Move().Stuck == 0, "and both PCs see the same");
+    }
+
+    static void ExtrasLimits()
+    {
+        Part("When nobody can be added");
+        using (var b = new Battle("patched", "anna", "ben"))
+        {
+            foreach (Player p in b.All) p.Do("most 300");
+            b.Open(""); Army(b); b.Begin();
+            List<Soldier> men = b.Ben.Look();
+            Ok(men.Count == ArmySize && men.Any(s => s.Large) && b.Differ().Count == 0 && b.Move().Stuck == 0, "the battle is full: soldiers carry the banners, the same on both PCs");
+            Ok(b.Anna.Ask("log").Contains("ERROR") == false, "no errors in the log");
+        }
+        using (var b = new Battle("patched", "anna", "ben"))
+        {
+            foreach (Player p in b.All) p.Do("unknown ryb_banner_bearer");
+            b.Open(""); Army(b); b.Begin();
+            List<Soldier> men = b.Ben.Look();
+            Ok(men.Count == ArmySize && men.Any(s => s.Large) && b.Differ().Count == 0 && b.Move().Stuck == 0, "Coop doesn't know the mod's extra troop: soldiers carry the banners");
+            Ok(b.Anna.Ask("log").Contains("nobody is added"), "and the log says so");
+        }
+        using (var b = new Battle("patched", "anna", "ben"))
+        {
+            b.Open("siege"); b.Field(b.Anna, 1, 200, "footman", "defender", "lord"); b.Field(b.Ben, 3001, 200, "rider", "attacker", "ben"); b.Begin();
+            List<Soldier> men = b.Ben.Look();
+            Ok(men.Any(s => s.Extra && s.Party == "lord") && men.Any(s => s.Extra && s.Party == "ben") && b.Differ().Count == 0 && b.Anna.Look().Count == men.Count, "a siege works too");
+        }
+        using (var b = new Battle("patched", "anna", "ben"))
+        {
+            b.Open(""); Army(b); b.Pump();
+            foreach (Player p in b.In) p.Do("deployed");
+            b.Pump();
+            Ok(!b.Anna.Look().Any(s => s.Extra && s.Party == "ben"), "Ben's bearers stay hidden until Coop shows his soldiers");
+            foreach (Player p in b.In) p.Do("commit");
+            b.Pump();
+            Ok(b.Anna.Look().Any(s => s.Extra && s.Party == "ben") && b.Differ().Count == 0 && b.Move().Stuck == 0, "and then come with them");
+        }
+    }
+
     static void Order()
     {
         Part("The order doesn't matter");
         string[][] seen = new string[2][];
         for (int run = 0; run < 2; run++)
         {
-            using var b = new Battle("patched", run == 0 ? "anna" : "ben");   // another PC has other luck
+            using var b = new Battle("patched", run == 0 ? "anna" : "ben").Set("RYBMode", "false");   // another PC has other luck
             b.Open("");
             var random = new Random(run);
             foreach (string line in Enumerable.Range(0, 400).Select(i => $"spawn {100 + i} {(i % 2 == 0 ? "footman" : "spearman")} defender lord").OrderBy(_ => random.Next())) b.Anna.Do(line);
@@ -316,7 +435,7 @@ static class Tests
     static void Ratios()
     {
         Part("The mod's ratios");
-        using var b = new Battle("patched", "anna").Set("Archer", "0");
+        using var b = new Battle("patched", "anna").Set("Archer", "0").Set("RYBMode", "false");
         b.Open("");
         b.Field(b.Anna, 1, 3400, "footman", "defender", "lord"); b.Field(b.Anna, 10001, 2600, "rider", "defender", "lord"); b.Field(b.Anna, 20001, 700, "archer", "defender", "lord");
         List<Soldier> men = b.Anna.Look();
@@ -330,15 +449,15 @@ static class Tests
         b.Pump(); b.Set("RYBMode", "false"); b.Open("");
         b.Field(b.Anna, 1, 600, "footman", "defender", "kinglord"); var own = b.Anna.Look().Where(s => s.Large).Select(s => s.Slots[4]).Distinct().ToHashSet();
         b.Pump(); b.Set("RYBMode", "true"); b.Open("");
-        b.Field(b.Anna, 1, 600, "footman", "defender", "kinglord"); var kings = b.Anna.Look().Where(s => s.Large).Select(s => s.Slots[4]).Distinct().ToHashSet();
+        b.Field(b.Anna, 1, 600, "footman", "defender", "kinglord"); b.Anna.Do("deployed"); var kings = b.Anna.Look().Where(s => s.Large).Select(s => s.Slots[4]).Distinct().ToHashSet();
         // Empire has no "b", Sturgia has; Sturgia has no "u", Empire has.
-        Ok(own.Any() && own.All(x => !x.Contains("_b1") && !x.Contains("_b2") && !x.EndsWith("_x")) && kings.Any() && kings.All(x => !x.EndsWith("_u") && !x.EndsWith("_y")), "banners are the soldier's own people's with RYB mode off, his kingdom's with it on, as in the mod");
+        Ok(own.Any() && own.All(x => !x.Contains("_b1") && !x.Contains("_b2") && !x.EndsWith("_x")) && kings.Any() && kings.All(x => !x.EndsWith("_u") && !x.EndsWith("_y")), "soldiers carry their own people's banners, extra bearers those of the kingdom, as in the mod");
     }
 
     static void Siege()
     {
         Part("Sieges");
-        using var b = new Battle("patched", "anna", "ben").Set("Cavalry", "0").Set("HorseArcher2", "0");
+        using var b = new Battle("patched", "anna", "ben").Set("Cavalry", "0").Set("HorseArcher2", "0").Set("RYBMode", "false");
         b.Open("siege");
         b.Field(b.Anna, 1, 300, "archer", "defender", "lord"); b.Field(b.Anna, 1001, 300, "rider", "defender", "lord"); b.Field(b.Anna, 2001, 200, "horsearcher", "defender", "lord"); b.Field(b.Ben, 3001, 200, "footman", "attacker", "ben");
         b.Begin();
@@ -359,7 +478,7 @@ static class Tests
     static void LateAndLeft()
     {
         Part("Somebody joins late, somebody leaves");
-        using var b = new Battle("patched", "anna", "ben", "cleo");
+        using var b = new Battle("patched", "anna", "ben", "cleo").Set("RYBMode", "false");
         b.Open("", b.Anna, b.Ben); Army(b); b.Begin();
         b.Anna.Do("kill " + b.Anna.Look().First(s => s.Large).Id); b.Pump();
         List<Soldier> before = b.Ben.Look();
@@ -381,8 +500,8 @@ static class Tests
     static void Mismatch()
     {
         Part("Two players with different settings");
-        using var b = new Battle("patched", "anna", "ben");
-        b.Ben.Do("set Infantry 3"); b.Ben.Do("set Infantry2 0"); b.Ben.Do("set RYBMode false"); b.Ben.Do("set UseSpearBannerAsWeapon false");
+        using var b = new Battle("patched", "anna", "ben").Set("RYBMode", "false");
+        b.Ben.Do("set Infantry 3"); b.Ben.Do("set Infantry2 0"); b.Ben.Do("set UseSpearBannerAsWeapon false");
         b.Open(""); Army(b); b.Begin();
         List<Soldier> anna = b.Anna.Look(), ben = b.Ben.Look();
         Ok(anna.Count == ArmySize && ben.Count == ArmySize, "nobody extra");
@@ -396,7 +515,7 @@ static class Tests
     static void Torches()
     {
         Part("With Raise your Torch, at night");
-        using var b = new Battle("patched torch", "anna", "ben");
+        using var b = new Battle("patched torch", "anna", "ben").Set("RYBMode", "false");
         b.Open(""); Army(b); b.Field(b.Anna, 8300, 60, "footman", "defender", "bandits"); b.Begin();
         List<Soldier> men = b.Ben.Look();
         Ok(!men.Any(s => s.Items.Contains("RYT_")) && men.Any(s => s.Large), "banners, but no torches from this mod");
@@ -406,7 +525,7 @@ static class Tests
     static void WrongOrder()
     {
         Part("This module above the mod in the list");
-        using var b = new Battle("patched", "anna", "ben");
+        using var b = new Battle("patched", "anna", "ben").Set("RYBMode", "false");
         b.Open("wrongorder"); Army(b); b.Begin();
         Ok(b.Anna.Ask("told").EndsWith("CoopSide,Banners"), "the mod's battle code is taken out at the first tick");
         Ok(b.Differ().Count == 0 && b.Ben.Look().Count == ArmySize && b.Ben.Look().Any(s => s.Large), "and everything works as usual");

@@ -182,6 +182,7 @@ static class Pc
             case "rout": Kill(By(Guid.Parse(c[1])), AgentState.Routed); break;
             case "adopt": Adopt(c[1]); break;
             case "end": foreach (MissionBehavior b in _mission.MissionBehaviors.Where(Ours)) typeof(MissionBehavior).GetMethod("OnEndMission", Any).Invoke(b, null); break;
+            case "most": _most = int.Parse(c[1]); break;
             case "unknown": Unknown.Add(c[1]); break;
             case "log": { string file = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Boot.Value("MODULE_DLL")))), "RaiseYourBannerCoopCompat.log"); Say("OUT " + (File.Exists(file) ? File.ReadAllText(file).Replace("\r", "").Replace("\n", " | ") : "")); break; }
             case "random": Say("OUT " + MBRandom.RandomInt(1000000)); break;
@@ -190,6 +191,7 @@ static class Pc
     }
 
     static Agent By(Guid id) => _registry.TryGetAgentInfo(id, out CoopAgentInfo info) ? info.Agent : throw new InvalidOperationException("nobody is " + id);
+    static string PartyOf(Agent a) => Parties.FirstOrDefault(p => ReferenceEquals(p.Value, a.Origin.BattleCombatant)).Key ?? "-";
     static Guid Id(Agent a) => _registry.TryGetAgentInfo(a, out CoopAgentInfo info) ? info.AgentId : _registry.TryGetCosmeticAgentId(a, out Guid old) ? old : Guid.Empty;
 
     /// <summary>id seed troop controller state main off drops | items | how they look | cloth of the banner | what Coop calls his origin | whether Coop knows him</summary>
@@ -197,7 +199,7 @@ static class Pc
     {
         Body b = Bodies[a];
         string items = string.Join(",", Enumerable.Range(0, 5).Select(i => a.Equipment[i].Item?.StringId ?? "-"));
-        return string.Join(" ", Id(a), a.Origin.UniqueSeed, a.Character.StringId, b.Controller, b.State, (int)b.Main, (int)b.Off, b.Drops, items, string.Join(",", b.Shown.Select(s => s ?? "-")), a.Equipment[4].Banner?.Serialize() ?? "-", a.Origin.GetType().Name, _registry.TryGetAgentInfo(a, out _));
+        return string.Join(" ", Id(a), a.Origin.UniqueSeed, a.Character.StringId, b.Controller, b.State, (int)b.Main, (int)b.Off, b.Drops, items, string.Join(",", b.Shown.Select(s => s ?? "-")), a.Equipment[4].Banner?.Serialize() ?? "-", a.Origin.GetType().Name, _registry.TryGetAgentInfo(a, out _), Strikes(a), PartyOf(a));
     }
 
     // ----- The engine -----
@@ -209,7 +211,21 @@ static class Pc
     static bool StateSet(Agent __instance, AgentState value) { Bodies[__instance].State = value; return false; }
     static bool Flags(ref AgentFlag __result) { __result = AgentFlag.IsHumanoid | AgentFlag.CanAttack | AgentFlag.CanWieldWeapon; return false; }
     static bool Controls(Agent __instance, ref AgentControllerType __result) { __result = Bodies[__instance].Controller; return false; }
-    static bool ControlsSet(Agent __instance, AgentControllerType value) { Bodies[__instance].Controller = value; return false; }
+    static bool ControlsSet(Agent __instance, AgentControllerType value)
+    {
+        AgentControllerType before = Bodies[__instance].Controller;
+        Bodies[__instance].Controller = value;
+        foreach (MissionBehavior b in _mission.MissionBehaviors.Where(Ours)) typeof(MissionBehavior).GetMethod("OnAgentControllerChanged", Any).Invoke(b, new object[] { __instance, before });
+        return false;
+    }
+    static bool Found(string idString, ref CharacterObject __result) { __result = Troops.GetValueOrDefault(idString); return false; }
+    /// <summary>The engine asks an AI soldier's components what he may do. He wants to strike.</summary>
+    static bool Strikes(Agent a)
+    {
+        var events = default(Agent.EventControlFlag); var moves = Agent.MovementControlFlag.AttackMask; var input = Vec2.Zero;
+        foreach (AgentComponent c in (IEnumerable<AgentComponent>)Get(a, "_components")) c.OnAIInputSet(ref events, ref moves, ref input);
+        return moves != 0;
+    }
     static bool FormationOf(Agent __instance, ref Formation __result) { __result = Bodies.TryGetValue(__instance, out Body b) ? b.Formation : null; return false; }
     static bool FormationSet(Agent __instance, Formation value) { Bodies[__instance].Formation = value; return false; }
     static bool MainHand(Agent __instance, ref EquipmentIndex __result) { __result = Bodies[__instance].Main; return false; }
@@ -218,7 +234,8 @@ static class Pc
     static bool Skip() => false;
     static bool No(ref bool __result) { __result = false; return false; }
     static bool Ground(ref Vec3 __result) { __result = new Vec3(1f, 2f, 3f); return false; }
-    static bool Most(ref int __result) { __result = 2000; return false; }
+    static int _most = 2000;
+    static bool Most(ref int __result) { __result = _most; return false; }
     static bool Battles(ref Mission.MissionCombatType __result) { __result = Mission.MissionCombatType.Combat; return false; }
     static bool Hour(ref float __result) { __result = _night == 1 ? 23f : 12f; return false; }
     static bool Lead(PartyBase __instance, ref Hero __result) { Leaders.TryGetValue(__instance, out __result); return false; }
@@ -342,7 +359,7 @@ static class Pc
         Patch(G(typeof(DefaultBattleMissionAgentSpawnLogic), "MaxNumberOfAgentsForMission"), nameof(Most));
         Patch(typeof(PartyBase).GetProperty("LeaderHero").GetGetMethod(), nameof(Lead)); Patch(G(typeof(PartyBase), "MainParty"), nameof(Mine)); Patch(G(typeof(PartyBase), "MapFaction"), nameof(Faction));
         Patch(G(typeof(Hero), "ClanBanner"), nameof(Cloth)); Patch(G(typeof(Hero), "MainHero"), nameof(MyHero));
-        Patch(typeof(CharacterObject).GetMethod("FindFirst"), nameof(Bearer));
+        Patch(typeof(CharacterObject).GetMethod("FindFirst"), nameof(Bearer)); Patch(typeof(CharacterObject).GetMethod("Find"), nameof(Found));
         Patch(typeof(TaleWorlds.Core.FaceGen).GetMethod("GetBaseMonsterFromRace"), nameof(Null));
         Type traits = typeof(CoopAgentOrigin).Assembly == null ? null : typeof(Campaign).Assembly.GetType("TaleWorlds.CampaignSystem.AgentOrigins.AgentOriginUtilities") ?? AppDomain.CurrentDomain.GetAssemblies().SelectMany(x => x.GetName().Name.StartsWith("TaleWorlds") ? x.GetTypes() : Type.EmptyTypes).First(t => t.Name == "AgentOriginUtilities");
         Patch(traits.GetMethod("GetDefaultTroopTraits", Any), nameof(Skip));

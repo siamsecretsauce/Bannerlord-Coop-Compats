@@ -7,16 +7,17 @@ namespace RaiseYourBannerCoopCompat
     {
         internal int[] Large, Small;
         internal int MinLevel, MaxLevel;
-        internal bool OfKingdom, OnSpears, Attackers, Defenders;
+        internal bool Extra, Peaceful, OnSpears, Attackers, Defenders;
 
         public override string ToString()
         {
             return "large 1 in " + string.Join("/", Large) + ", small 1 in " + string.Join("/", Small) + ", level " + MinLevel + "-" + MaxLevel
-                + ", spears " + OnSpears + ", kingdom " + OfKingdom + ", siege " + Attackers + "/" + Defenders;
+                + ", extra bearers " + Extra + (Extra && Peaceful ? " (they don't attack)" : "") + ", spears " + OnSpears + ", siege " + Attackers + "/" + Defenders;
         }
     }
 
-    internal enum Carries { Nothing, Large, Small }
+    [Flags]
+    internal enum Carries { Nothing = 0, Large = 1, Small = 2 }
 
     /// <summary>
     /// Who carries what. Everything comes from the number the server gave the soldier and his troop type, which are the same on every PC.
@@ -32,8 +33,8 @@ namespace RaiseYourBannerCoopCompat
             bool archer = group == 1 || group == 3;
             // In a siege everybody is on foot.
             int kind = siege && group < 4 ? group % 2 : group;
-            if (!(siege && archer) && OneIn(settings.Large[kind], seed, troop, "large")) return Carries.Large;
-            return OneIn(settings.Small[kind], seed, troop, "small") ? Carries.Small : Carries.Nothing;
+            return (!(siege && archer) && OneIn(settings.Large[kind], seed, troop, "large") ? Carries.Large : Carries.Nothing)
+                | (OneIn(settings.Small[kind], seed, troop, "small") ? Carries.Small : Carries.Nothing);
         }
 
         /// <summary>0 switches a kind of troop off, as in the mod.</summary>

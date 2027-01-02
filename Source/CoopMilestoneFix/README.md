@@ -13,7 +13,7 @@ This is an unofficial module. It contains no code or files from Bannerlord Coop 
 
 ## Status
 
-It passes its automated tests. It has not been played in a real session yet.
+It passes its automated tests. In a real session, a milestone that the server kept refusing was accepted with it.
 
 ## The problem
 
