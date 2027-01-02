@@ -31,6 +31,9 @@ class Anvil : DefaultSmithingModel
     public override int GetEnergyCostForSmelting(ItemObject item, Hero hero) => 10;
     public override int GetSkillXpForSmithingInFreeBuildMode(ItemObject item) => 40;
     public override int GetSkillXpForSmelting(ItemObject item) => 7;
+    public override int GetEnergyCostForRefining(ref Crafting.RefiningFormula formula, Hero hero) => 6;
+    public override int GetSkillXpForRefining(ref Crafting.RefiningFormula formula) => 3;
+    public override int[] GetSmeltingOutputForItem(ItemObject item) => new[] { 0, 0, 0, 0, 2, 0, 0, 0, -1 };
 }
 
 static class Tests
@@ -111,6 +114,7 @@ static class Tests
         Part("a player's PC and the server", Together);
         Part("an order for several", Orders);
         Part("the server's checks", Checks);
+        Part("stamina settings in the game's own tabs", StaminaSettings);
         Part("trouble", Trouble);
         return End();
     }
@@ -336,6 +340,89 @@ static class Tests
         Answer(_annaPeer, twice);
         int have = Have(_anna, _plate);
         Ok(Answer(_annaPeer, twice) == null && Have(_anna, _plate) == have, "the same request twice is done once");
+    }
+
+    static bool _smithyOpen, _endlessPlayer, _endlessCompanions;
+    static float _cost = 1;
+    public static bool EndlessPlayer(ref bool __result) { __result = _endlessPlayer; return false; }
+    public static bool EndlessCompanions(ref bool __result) { __result = _endlessCompanions; return false; }
+    public static bool Cost(ref float __result) { __result = _cost; return false; }
+
+    /// <summary>Runs Coop's own class for the server's smithing, with the game's own stamina records.</summary>
+    static void StaminaSettings()
+    {
+        Type config = _mod.GetType("ForgeMaster.Config", true);
+        var h = new Harmony("settings");
+        h.Patch(AccessTools.PropertyGetter(config, "InfiniteStaminaPlayer"), new HarmonyMethod(typeof(Tests), nameof(EndlessPlayer)));
+        h.Patch(AccessTools.PropertyGetter(config, "InfiniteStaminaCompanions"), new HarmonyMethod(typeof(Tests), nameof(EndlessCompanions)));
+        h.Patch(AccessTools.PropertyGetter(config, "EnergyCostMultiplier"), new HarmonyMethod(typeof(Tests), nameof(Cost)));
+        foreach (string name in new[] { "OnEquipmentSmeltedByHero", "OnItemsRefined" }) h.Patch(AccessTools.Method(typeof(CampaignEventDispatcher), name), new HarmonyMethod(typeof(Screen), "Skip"));
+        if (CampaignEventDispatcher.Instance == null) World.Set(Realm, "CampaignEventDispatcher", World.New(typeof(CampaignEventDispatcher)));
+
+        var smithy = World.New<CraftingCampaignBehavior>();
+        FieldInfo records = AccessTools.Field(typeof(CraftingCampaignBehavior), "_heroCraftingRecords");
+        records.SetValue(smithy, Activator.CreateInstance(records.FieldType));
+        var coop = new GameInterface.Services.Smithing.Interfaces.CraftingCampaignBehaviorInterface(null);
+        EquipmentElement plate = new EquipmentElement(_plate);
+        int Left(Hero smith) => smithy.GetHeroCraftingStamina(smith);
+        bool Melt(Hero smith, int stamina, out int told)
+        {
+            On(Host);
+            smithy.SetHeroCraftingStamina(smith, stamina);
+            Bag(smith).AddToCounts(plate, 1);
+            told = coop.DoSmelting(smithy, smith, plate, out bool did);
+            if (!did) Bag(smith).AddToCounts(plate, -1);
+            return did;
+        }
+        void Open(bool player, bool companions, float cost)
+        {
+            _endlessPlayer = player; _endlessCompanions = companions; _cost = cost;
+            On(Pc); _smithyOpen = true; Entry_("Tick");
+            Deliver(Pc, Host, _annaPeer);
+        }
+
+        Client.InSmithy = () => _smithyOpen;
+        Fill(_anna); Fill(_bert);
+        Ok(!Melt(_anna, 10, out _) && Melt(_anna, 50, out int told) && told == 40, "the fault: Coop refuses a player with 10 stamina, and takes stamina, whatever the mod is set to");
+
+        On(Pc); Pc.Outbox.Clear(); Sent.Clear();
+        Entry_("Tick");
+        Ok(Sent.Count == 0, "with the smithy closed nothing is sent");
+        Open(true, false, 1);
+        Ok(Sent.Count(t => t == typeof(FmcStamina)) == 1, "opening the smithy sends the settings");
+        On(Pc); Entry_("Tick"); Entry_("Tick");
+        Ok(Sent.Count(t => t == typeof(FmcStamina)) == 1, "once");
+
+        Ok(Melt(_anna, 0, out told) && Left(_anna) == 0 && told == 0, "endless for the player: melts with no stamina, and it costs none");
+        Ok(Melt(_anna, 50, out told) && Left(_anna) == 50 && told == 50, "with some left: still costs none");
+        var formula = new Crafting.RefiningFormula(CraftingMaterials.Iron4, 1, CraftingMaterials.Charcoal, 1, CraftingMaterials.Iron5, 1);
+        smithy.SetHeroCraftingStamina(_anna, 0);
+        int iron = Have(_anna, Materials.First(m => m.StringId == "ironIngot5"));
+        Ok(coop.DoRefinement(smithy, _anna, formula) == 0 && Have(_anna, Materials.First(m => m.StringId == "ironIngot5")) == iron + 1, "refining too");
+        Ok(Harmony.GetPatchInfo(AccessTools.Method(coop.GetType(), "CreateCraftedWeaponInternal")).Finalizers.Count == 1, "and making weapons has the same patch");
+        smithy.SetHeroCraftingStamina(_anna, 5);
+        try { coop.CreateCraftedWeaponInternal(smithy, _anna, null, null, null, null, null, true, null, null, null, out _); Ok(false, "expected to fail"); }
+        catch (ArgumentNullException) { Ok(Left(_anna) == 5, "a weapon gets past the stamina check with 5 left, and when Coop's work then fails the smith still has his 5"); }
+
+        Ok(!Melt(_helper, 10, out _) && Melt(_helper, 50, out told) && told == 40, "her companion still gets tired: that is another setting");
+        Ok(!Melt(_bert, 10, out _) && Melt(_bert, 50, out told) && told == 40, "and so does another player, who hasn't sent any settings");
+        Ok(!Melt(_bertHelper, 10, out _), "and his companion");
+
+        Open(false, true, 1);
+        Ok(!Melt(_anna, 10, out _) && Melt(_helper, 0, out _) && Left(_helper) == 0, "changed while the smithy is open: now only for companions");
+        Open(false, false, 0.5f);
+        Ok(Melt(_anna, 50, out told) && told == 45 && Left(_anna) == 45 && Melt(_helper, 50, out told) && told == 45, "half the cost");
+        Open(false, false, 10);
+        Ok(Melt(_anna, 50, out told) && told == 0 && Left(_anna) == 0, "ten times the cost stops at 0");
+        On(Host); MessageBroker.Instance.Publish(_annaPeer, new FmcStamina { Protocol = 1, Cost = float.NaN });
+        Ok(Melt(_anna, 50, out told) && told == 40, "a cost that is no number counts as normal");
+
+        Sent.Clear(); On(Pc); _smithyOpen = false; Entry_("Tick"); _smithyOpen = true; Entry_("Tick");
+        Ok(Sent.Count(t => t == typeof(FmcStamina)) == 1, "opening it again sends them again");
+        Pc.Outbox.Clear(); _smithyOpen = false; Entry_("Tick");
+
+        // The Forge tab itself: the mod already says what it costs.
+        _endlessPlayer = false; _cost = 1;
     }
 
     static void Trouble()

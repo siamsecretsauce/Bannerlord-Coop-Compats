@@ -13,6 +13,8 @@ namespace CoopBannerColourFix
     /// the banner. Its own colours are gone by then. So they are remembered when a player clan's banner is repainted in a kingdom,
     /// and put back when the clan leaves. A banner the player edited while in the kingdom is kept as it is. What was remembered
     /// is saved with the world (ColourMemory).
+    /// Coop also repaints every other clan of a kingdom when its ruler edits the banner, which the game itself doesn't do. Player
+    /// clans keep the banner they have then.
     /// </summary>
     internal static class KingdomColours
     {
@@ -56,6 +58,9 @@ namespace CoopBannerColourFix
             try { ReadSetting(); }
             catch (Exception e) { Log.Line("the settings file could not be read: " + e.Message); }
             if (_keepOwn) Log.Line("KeepOwnColoursInKingdom is on. On a server, player clans keep their own colours in a kingdom.");
+            // First, so that a failure further on can't make loading or joining look like a ruler's edit.
+            foreach (MethodInfo method in new[] { GameApi.ClanPreAfterLoad, GameApi.ClanSetKingdomInternal, GameApi.ClanKingdomSetter })
+                if (method != null) harmony.Patch(method, GamePaints.Hook("Enter"), null, null, GamePaints.Hook("Leave"));
             harmony.Patch(GameApi.ClanRepaint, Hook("BeforePaint", Priority.First), Hook("AfterPaint", Priority.Last));
             foreach (MethodInfo method in new[] { GameApi.ClanSetKingdomInternal, GameApi.ClanKingdomSetter })
                 if (method != null) harmony.Patch(method, Hook("BeforeChange", Priority.Last), Hook("AfterChange", Priority.First));
@@ -78,6 +83,31 @@ namespace CoopBannerColourFix
         private static HarmonyMethod Hook(string name, int priority)
         {
             return new HarmonyMethod(typeof(KingdomColours).GetMethod(name)) { priority = priority };
+        }
+
+        /// <summary>The game repaints while a world loads and when a clan changes kingdom. Any other repaint is a ruler's edit.</summary>
+        internal static class GamePaints
+        {
+            [ThreadStatic] private static int _depth;
+
+            internal static bool Now { get { return _depth > 0; } }
+
+            internal static HarmonyMethod Hook(string name)
+            {
+                return new HarmonyMethod(typeof(GamePaints).GetMethod(name)) { priority = Priority.First };
+            }
+
+            public static void Enter(out bool __state)
+            {
+                __state = true;
+                _depth++;
+            }
+
+            // A finalizer, so it also runs when the game's method fails.
+            public static void Leave(bool __state)
+            {
+                if (__state) _depth--;
+            }
         }
 
         // ---- the game paints a clan's banner ----
@@ -103,9 +133,11 @@ namespace CoopBannerColourFix
                 int[] now = GameApi.ReadLayerColours(__state.Own);
                 if (now == null || Same(now, __state.Colours)) return;
                 // The server's banner is the one everybody gets.
-                if (_keepOwn && OnServer && !GameApi.Rules(__state.Clan, GameApi.KingdomOf(__state.Clan)))
+                bool rulersEdit = !GamePaints.Now;
+                if ((rulersEdit || _keepOwn && OnServer) && !GameApi.Rules(__state.Clan, GameApi.KingdomOf(__state.Clan)))
                 {
                     GameApi.WriteLayerColours(__state.Own, __state.Colours);
+                    if (rulersEdit) Log.Line("kingdom: its ruler changed the banner, " + GameApi.Describe(__state.Clan) + " keeps the one it has");
                     return;
                 }
                 string id = GameApi.Id(__state.Clan), shape = GameApi.Shape(__state.Own);

@@ -29,6 +29,19 @@ namespace ForgeMasterCoopCompat.Net
         [ProtoMember(11)] public int Experience { get; set; }
     }
 
+    /// <summary>
+    /// Player to server: the mod's stamina settings. The mod doesn't run on the server, and the server does the work of the game's own
+    /// smithing tabs.
+    /// </summary>
+    [ProtoContract]
+    public sealed class FmcStamina : ICommand
+    {
+        [ProtoMember(1)] public int Protocol { get; set; }
+        [ProtoMember(2)] public bool EndlessPlayer { get; set; }
+        [ProtoMember(3)] public bool EndlessCompanions { get; set; }
+        [ProtoMember(4)] public float Cost { get; set; }
+    }
+
     /// <summary>Server to the player who asked. By then the baggage and the stamina have been sent.</summary>
     [ProtoContract]
     public sealed class FmcReply : ICommand

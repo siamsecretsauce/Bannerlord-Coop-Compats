@@ -423,7 +423,7 @@ static class Tests
         Call("OnBeforeInitialModuleScreenSetAsRoot");
         Call("OnGameStart", null, null);
         var ps = Harmony.GetPatchInfo(Pre);
-        Ok(ps.Prefixes.Count == 2 && ps.Prefixes.Count(p => p.owner == "coop.bannercolourfix") == 1, "installed once, next to Coop's own patch");
+        Ok(ps.Prefixes.Count == 3 && ps.Prefixes.Count(p => p.owner == "coop.bannercolourfix") == 2, "installed once, next to Coop's own patch");
         foreach (bool other in new[]
         {
             false,
@@ -530,6 +530,9 @@ static class Tests
             s.Enter();
             Set(typeof(Clan), c, "_kingdom", k);
             Repaint.Invoke(c, null);
+            Ok(Shown(s, "Player1") == Edited, "a repaint outside loading and joining leaves a player's vassal clan alone");
+            Set(typeof(Clan), c, "_kingdom", null);
+            c.Kingdom = k;
             Ok(Layers(Shown(s, "Player1")).Skip(1).All(l => l == "2.2"), "joining a kingdom still repaints");
         }
 
@@ -789,7 +792,7 @@ static class Tests
             Move(srv, "Player1", null, p1, p2);
             Ok(Everywhere("Player1", Huge, srv, p1, p2), "and stays as it is when the clan leaves");
 
-            // The ruler edits the kingdom's banner: Coop repaints the other clans.
+            // The ruler edits the kingdom's banner: Coop repaints the other clans. Player clans keep theirs.
             (srv, p1, p2) = World(Edited);
             srv.Enter();
             Rule(srv.Kingdoms["ka"], srv.Clans["Player2"]);
@@ -799,11 +802,35 @@ static class Tests
             Move(srv, "Player1", "ka", p1, p2);
             Edit(p1, Huge);
             Deliver(srv, p1, p2);
+            srv.Enter();
+            MakeClan(srv, "clan_v", Code(8, 9)).Kingdom = srv.Kingdoms["ka"];
+            Load(srv, p1); Load(srv, p2);
             Edit(p2, Code(60, 61, 62));
             Deliver(srv, p1, p2);
-            Ok(Shown(srv, "Player1") != Huge && InColours(srv, 60, 61), "the ruler's edit repaints a vassal, as Coop does");
+            Ok(Everywhere("Player2", Code(60, 61, 62), srv, p1, p2), "the ruler's edit reaches everyone");
+            Ok(Everywhere("Player1", Huge, srv, p1, p2), "and a player's vassal clan keeps its banner, for everyone");
+            Ok(Layers(Shown(srv, "clan_v"))[0] == "60.60" && Layers(Shown(srv, "clan_v"))[1] == "61.61" && Shown(p1, "clan_v") == Shown(srv, "clan_v"), "a computer clan gets the kingdom's new colours, as Coop does");
+            var afterEdit = M("s4", true); Load(srv, afterEdit);
+            var joinedLater = M("j4", me: "Player1"); Load(afterEdit, joinedLater);
+            Ok(Everywhere("Player1", Huge, afterEdit, joinedLater), "also after a restart and for a player who joins later");
             Move(srv, "Player1", null, p1, p2);
-            Ok(Everywhere("Player1", Huge, srv, p1, p2), "the vassal leaves with the banner it had before that");
+            Ok(Everywhere("Player1", Huge, srv, p1, p2), "and when it leaves the kingdom");
+
+            // A vassal that wears the kingdom's colours when the ruler edits.
+            (srv, p1, p2) = World(Edited);
+            srv.Enter();
+            Rule(srv.Kingdoms["ka"], srv.Clans["Player2"]);
+            srv.Clans["Player2"].Kingdom = srv.Kingdoms["ka"];
+            Load(srv, p1); Load(srv, p2);
+            Move(srv, "Player1", "ka", p1, p2);
+            string worn = Shown(srv, "Player1");
+            Edit(p2, Code(60, 61, 62));
+            Deliver(srv, p1, p2);
+            Ok(worn != Edited && Everywhere("Player1", worn, srv, p1, p2), "a vassal in the kingdom's colours stays as it is too");
+            Move(srv, "Player1", "kb", p1, p2);
+            Ok(InColours(srv, 3, 4), "joining the next kingdom repaints it as before");
+            Move(srv, "Player1", null, p1, p2);
+            Ok(Everywhere("Player1", Edited, srv, p1, p2), "and its own colours still come back when it leaves");
 
             // Joined before this version: its own colours are not known.
             (srv, p1, p2) = World(Edited);

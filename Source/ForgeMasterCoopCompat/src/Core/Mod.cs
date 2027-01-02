@@ -18,6 +18,7 @@ namespace ForgeMasterCoopCompat
         private static PropertyInfo _open;
         private static FieldInfo _kind, _count, _batch, _reason, _melting;
         private static Func<bool> _free;
+        private static PropertyInfo _endlessPlayer, _endlessCompanions, _staminaCost;
 
         internal static MethodInfo Craft, Smelt, Tick;
 
@@ -52,6 +53,9 @@ namespace ForgeMasterCoopCompat
                 MemberInfo free = Need((MemberInfo)config.GetProperty("FreeCrafting", Any) ?? config.GetField("FreeCrafting", Any), "Config.FreeCrafting");
                 var property = free as PropertyInfo;
                 _free = () => (bool)(property != null ? property.GetValue(null, null) : ((FieldInfo)free).GetValue(null));
+                _endlessPlayer = Setting(config, "InfiniteStaminaPlayer", typeof(bool));
+                _endlessCompanions = Setting(config, "InfiniteStaminaCompanions", typeof(bool));
+                _staminaCost = Setting(config, "EnergyCostMultiplier", typeof(float));
                 return null;
             }
             catch (MissingMemberException e) { return e.Message; }
@@ -59,6 +63,13 @@ namespace ForgeMasterCoopCompat
 
         private static T Need<T>(T member, string name) where T : class { if (member == null) throw new MissingMemberException(name); return member; }
         private static Type Class(string name) { return Need(_mod.GetType("ForgeMaster." + name), name); }
+        private static PropertyInfo Setting(Type config, string name, Type type)
+        {
+            PropertyInfo property = Need(config.GetProperty(name, Any), "Config." + name);
+            if (property.PropertyType != type) throw new MissingMemberException("Config." + name);
+            return property;
+        }
+
         private static FieldInfo Field(Type type, string name) { return Need(type.GetField(name, Any), type.Name + "." + name); }
 
         private static MethodInfo Method(Type type, string name, Type returns, params Type[] takes)
@@ -92,6 +103,10 @@ namespace ForgeMasterCoopCompat
 
         internal static ItemModifier Quality(ItemObject item, Hero smith) { return (ItemModifier)_quality.Invoke(null, new object[] { item, smith }); }
         internal static int Experience(ItemObject item, int usual) { return (int)_xp.Invoke(null, new object[] { item, usual }); }
+
+        internal static bool EndlessPlayer { get { return (bool)_endlessPlayer.GetValue(null, null); } }
+        internal static bool EndlessCompanions { get { return (bool)_endlessCompanions.GetValue(null, null); } }
+        internal static float StaminaCost { get { return (float)_staminaCost.GetValue(null, null); } }
 
         // ---- the Forge tab, when it is open
 

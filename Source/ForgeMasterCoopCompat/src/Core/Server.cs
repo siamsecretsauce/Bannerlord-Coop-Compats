@@ -33,10 +33,12 @@ namespace ForgeMasterCoopCompat
         internal static void Start()
         {
             Peers.Clear();
+            StaminaRules.Clear();
             Coop.RegisterMessages();
             if (_running != null) return;
             var server = new Server();
             MessageBroker.Instance.Subscribe<FmcRequest>(server.Receive);
+            MessageBroker.Instance.Subscribe<FmcStamina>(server.Stamina);
             _running = server;
             Log.Line("server ready: items from ForgeMaster's Forge tab are made here.");
         }
@@ -46,6 +48,13 @@ namespace ForgeMasterCoopCompat
             var peer = payload.Who as NetPeer;
             FmcRequest request = payload.What;
             if (peer != null && request != null && Coop.IsServer) Coop.OnGameThread(() => Handle(peer, request), "request");
+        }
+
+        private void Stamina(MessagePayload<FmcStamina> payload)
+        {
+            var peer = payload.Who as NetPeer;
+            FmcStamina settings = payload.What;
+            if (peer != null && settings != null && settings.Protocol == Protocol && Coop.IsServer) Coop.OnGameThread(() => StaminaRules.Learn(peer, settings), "stamina settings");
         }
 
         private static void Handle(NetPeer peer, FmcRequest request)

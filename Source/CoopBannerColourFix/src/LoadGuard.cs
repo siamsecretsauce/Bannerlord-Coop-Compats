@@ -33,7 +33,7 @@ namespace CoopBannerColourFix
             // Last prefix: Coop's own repair of empty banners is a prefix on the same method and has to run first.
             new Harmony("coop.bannercolourfix").Patch(GameApi.ClanPreAfterLoad, Hook("Before"), Hook("After"));
             _installed = true;
-            Log.Line("v1.2.0 ready. Player clan banners keep their saved colours when a world loads.");
+            Log.Line("v1.2.1 ready. Player clan banners keep their saved colours when a world loads.");
             FoundingGuard.Install();
             try { KingdomColours.Install(new Harmony("coop.bannercolourfix")); }
             catch (Exception e) { Log.Line("leaving a kingdom repaints the banner as the game does: " + e.GetBaseException().Message); }
