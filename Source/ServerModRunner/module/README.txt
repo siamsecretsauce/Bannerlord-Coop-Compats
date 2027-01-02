@@ -1,4 +1,4 @@
-Coop Server Mod Runner v1.0.1
+Coop Server Mod Runner v1.0.2
 For Bannerlord 1.5.7 and Bannerlord Coop 0.1.9, with Auto Resolve Rebalanced 1.57.0 and Cultural Integration 1.0.2.
 
 Both mods tell a dedicated server to skip their code. In Coop the server works out auto-resolved battles and daily

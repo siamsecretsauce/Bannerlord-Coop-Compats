@@ -8,9 +8,9 @@ using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 
-[assembly: AssemblyVersion("1.18.3.0")]
+[assembly: AssemblyVersion("1.18.4.0")]
 [assembly: AssemblyTitle("Bellum Civile Coop Compat (Community Edition)")]
-[assembly: AssemblyFileVersion("1.18.3.0")]
+[assembly: AssemblyFileVersion("1.18.4.0")]
 [assembly: AssemblyProduct("Bellum Civile Coop Compat (Community Edition)")]
 [assembly: AssemblyDescription("Mount & Blade II: Bannerlord module. Source: github.com/siamsecretsauce/Bannerlord-Coop-Compats")]
 

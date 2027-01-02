@@ -12,7 +12,7 @@
     <Compile Include="*.cs" />
     <Reference Include="0Harmony" HintPath="$(HARMONY_BIN)/0Harmony.dll" Private="false" />
     <Reference Include="$(GAME_BIN)/TaleWorlds.Core.dll;$(GAME_BIN)/TaleWorlds.Library.dll;$(GAME_BIN)/TaleWorlds.Localization.dll;$(GAME_BIN)/TaleWorlds.ObjectSystem.dll;$(GAME_BIN)/TaleWorlds.SaveSystem.dll;$(GAME_BIN)/TaleWorlds.MountAndBlade.dll;$(GAME_BIN)/TaleWorlds.CampaignSystem.dll;$(GAME_BIN)/TaleWorlds.ModuleManager.dll" Private="false" />
-    <Reference Include="$(COOP_BIN)/Common.dll;$(COOP_BIN)/GameInterface.dll;$(COOP_BIN)/LiteNetLib.dll;$(COOP_BIN)/Autofac.dll;$(COOP_BIN)/Microsoft.Bcl.AsyncInterfaces.dll;$(COOP_BIN)/Serilog.dll;$(COOP_BIN)/protobuf-net.Core.dll;$(COOP_BIN)/protobuf-net.dll" Private="false" />
+    <Reference Include="$(COOP_BIN)/Common.dll;$(COOP_BIN)/Coop.Core.dll;$(COOP_BIN)/Missions.dll;$(COOP_BIN)/GameInterface.dll;$(COOP_BIN)/LiteNetLib.dll;$(COOP_BIN)/Autofac.dll;$(COOP_BIN)/Microsoft.Bcl.AsyncInterfaces.dll;$(COOP_BIN)/Serilog.dll;$(COOP_BIN)/protobuf-net.Core.dll;$(COOP_BIN)/protobuf-net.dll" Private="false" />
     <Reference Include="$(MCM_BIN)/MCMv5.dll" Private="false" />
   </ItemGroup>
 </Project>

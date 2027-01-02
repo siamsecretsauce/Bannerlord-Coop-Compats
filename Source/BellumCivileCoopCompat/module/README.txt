@@ -1,11 +1,12 @@
-Bellum Civile Coop Compat (Community Edition) 1.18.3
+Bellum Civile Coop Compat (Community Edition) 1.18.4
 For Bellum Civile 1.5.10, Bannerlord 1.5.7 and Bannerlord Coop 0.1.9.
 Unofficial port of Bellum Civile Coop Compat 1.17.2 by PlueRyvius (https://github.com/PlueRyvius/ModderLords).
 ModderLords is not needed.
 
 With this, the server runs Bellum's politics for everyone, and players' PCs show them.
-KNOWN PROBLEM: on a live server no world loads with it yet, and the cause isn't found. If that happens, turn it off and
-please send BellumLoadErrors.log and BellumCoopCompat.log from this module's folder on the server.
+Up to 1.18.3 no world loaded on a server with ButterLib installed. 1.18.4 fixes that cause. It has passed automated tests, but
+hasn't run on a real server yet, so use a copy of your save. If a world still doesn't load, turn it off and please send
+BellumLoadErrors.log and BellumCoopCompat.log from this module's folder on the server, before you start it again.
 
 INSTALL
 1. Stop the server. Copy its save to a safe place. This matters: there is no clean way back without that copy.

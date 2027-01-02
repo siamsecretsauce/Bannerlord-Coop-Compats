@@ -7,7 +7,7 @@ using System.Reflection;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 [assembly: AssemblyTitle("Coop Server Mod Runner")]
 
 namespace CoopServerModRunner
@@ -35,7 +35,8 @@ namespace CoopServerModRunner
 
                 string own = Path.GetDirectoryName(Path.GetDirectoryName(bin));
                 var modules = new ModuleFolders(Path.GetDirectoryName(own));
-                modules.ResolveMissingLibraries("Bannerlord.MBOptionScreen", "Bannerlord.UIExtenderEx", "Bannerlord.ButterLib", "Bannerlord.Harmony");
+                // Not ButterLib: it brings old copies of libraries that Coop uses too, and Coop would get those. The two mods don't need it.
+                modules.ResolveMissingLibraries("Bannerlord.MBOptionScreen", "Bannerlord.UIExtenderEx", "Bannerlord.Harmony");
                 ModSettings.Prepare(own, bin);
 
                 Start(modules, "AutoResolveRebalanced", "AutoResolveRebalanced.dll", "AutoResolveRebalanced.Main", "AutoResolveRebalanced.CustomSettings", "CIMO.AutoResolveRebalanced");

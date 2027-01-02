@@ -2,12 +2,14 @@ Raise your Banner Coop Compat 1.1.1
 For Bannerlord 1.5.7, Bannerlord Coop 0.1.9 and Raise your Banner 17.1.1.
 
 Makes Raise your Banner work in co-op battles. All players see the same bearers with the same banners, and nobody gets stuck.
-It has passed automated tests but has not been played in a real session yet.
+It has passed automated tests and runs well with one player on a live server so far. Several players are still to be tested.
 
 INSTALL
 1. Stop the server and close the game.
 2. Copy RaiseYourBannerCoopCompat into the server's engine\Modules folder AND into the game's Modules folder on every player's PC.
 3. Turn it on everywhere, together with Raise your Banner. Put it below Coop and Raise your Banner.
+4. If the server stops while starting and its rgl_log ends after "Loading packages ... RaiseYourBanner/Assets", delete the folder
+   Assets in RaiseYourBanner ON THE SERVER ONLY. Every player's PC needs it.
 
 IN A CO-OP BATTLE
 - "Spawn Banner Bearers" on (the mod's default): extra bearers come when the battle starts. They are not part of your party and are gone
