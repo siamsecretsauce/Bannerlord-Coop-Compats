@@ -1,4 +1,4 @@
-Coop Server Mod Runner v1.0.0
+Coop Server Mod Runner v1.0.1
 For Bannerlord 1.5.7 and Bannerlord Coop 0.1.9, with Auto Resolve Rebalanced 1.57.0 and Cultural Integration 1.0.2.
 
 Both mods tell a dedicated server to skip their code. In Coop the server works out auto-resolved battles and daily
@@ -14,8 +14,9 @@ INSTALL (server only, players don't need it)
 
 SETTINGS
 The server can't open the mod options menu, so this reads the saved files. It looks in this order:
-1. Settings\AutoResolveRebalanced.json and Settings\CulturalIntegration_v1.json in this module's folder
-2. Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global on the server's PC
+1. the folder CoopSettingsSync\Settings on the server, if you use Coop Settings Sync
+2. Settings\AutoResolveRebalanced.json and Settings\CulturalIntegration_v1.json in this module's folder
+3. Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global on the server's PC
 If the server runs on another PC, copy those two files into this module's Settings folder. Without them the mods use
 their default settings. Restart the server after a change.
 

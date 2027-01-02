@@ -8,7 +8,7 @@ namespace CoopServerModRunner
 {
     /// <summary>
     /// Mod Configuration Menu does not run on a server, so a mod there would only see its defaults. The saved file is read instead:
-    /// first from this module's Settings folder, then from where MCM saves it on this PC.
+    /// first from the shared folder of Coop Settings Sync, then from this module's Settings folder, then from where MCM saves it on this PC.
     /// </summary>
     internal static class ModSettings
     {
@@ -35,11 +35,24 @@ namespace CoopServerModRunner
             object settings = Activator.CreateInstance(type);
             string id = (string)type.GetProperty("Id").GetValue(settings, null);
             string folder = (string)type.GetProperty("FolderName").GetValue(settings, null);
-            string file = Path.Combine(_own, id + ".json");
+            string file = Shared(id + ".json") ?? Path.Combine(_own, id + ".json");
             if (!File.Exists(file)) file = Path.Combine(_mcm, folder, id + ".json");
             if (File.Exists(file)) Log.Line(moduleId + ": " + Fill(settings, File.ReadAllText(file)) + " settings read from " + file);
             else Log.Line(moduleId + ": no " + id + ".json found, so its default settings are used.");
             _add.Invoke(null, new[] { settings });
+        }
+
+        private static string Shared(string name)
+        {
+            try
+            {
+                string folder = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(_own)), "CoopSettingsSync", "Settings");
+                if (!Directory.Exists(folder)) return null;
+                string[] found = Directory.GetFiles(folder, name, SearchOption.AllDirectories);
+                Array.Sort(found, StringComparer.Ordinal);
+                return found.Length == 0 ? null : found[found.Length - 1];
+            }
+            catch (Exception e) { Log.Line("the folder of Coop Settings Sync can't be read: " + e.Message); return null; }
         }
 
         private static int Fill(object settings, string json)

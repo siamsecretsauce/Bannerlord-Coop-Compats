@@ -193,6 +193,7 @@ static class Tests
         {
             Part("Files", Files);
             Part("Setup", Setup);
+            Part("The server itself", ServerItself);
             Part("Joining", Joining);
             Part("In the world", World);
             Part("The host changes a file", Changes);
@@ -266,6 +267,22 @@ static class Tests
         Ok(mapper.TryGetId(typeof(CssAsk), out _) && mapper.TryGetId(typeof(CssSettings), out _), "Coop finds the messages by itself");
         Turn();
         Ok((int)Get(_heal, "playerHealing") == 99, "nothing happens without a session");
+    }
+
+    /// <summary>A server whose Mod Configuration Menu has loaded what was saved on that PC.</summary>
+    static void ServerItself()
+    {
+        BaseSettings heal = Settings("HealthOnKill", "HealthOnKill.HoKSettings"), forge = Settings("ForgeMaster", "ForgeMaster.McmSettings");
+        Set(heal, "playerHealing", 99); Set(heal, "playerLifeLeechPercent", 0.9f);
+        _options.Known[heal.Id] = heal; _options.Known[forge.Id] = forge; _options.Files.Clear();
+        Server.UseHere();
+        Ok((int)Get(heal, "playerHealing") == 7 && (float)Get(heal, "playerLifeLeechPercent") == 0.3f && (float)Get(forge, "XpSmeltMultiplier") == 2.5f && (int)Get(Get(forge, "QualityMode"), "SelectedIndex") == 2,
+            "a server uses the folder, not what was saved on its PC");
+        Set(heal, "playerHealing", 99);
+        Server.UseHere();
+        Ok((int)Get(heal, "playerHealing") == 7, "also when a mod loads its settings again later");
+        Ok(_options.Files.Count == 0, "the file saved on that PC is not changed");
+        _options.Known[_heal.Id] = _heal; _options.Known[_forge.Id] = _forge;
     }
 
     static void Check(string when)

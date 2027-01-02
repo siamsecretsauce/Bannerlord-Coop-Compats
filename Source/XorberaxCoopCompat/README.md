@@ -7,7 +7,7 @@ after a relog.
 
 | | |
 |---|---|
-| Version | 1.0.2 |
+| Version | 1.0.3 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Xorberax's Legacy | 1.0.8.8 |
@@ -23,6 +23,8 @@ restart and after logging in again. Loans haven't been confirmed in game yet. Ba
 
 **1.0.0 doesn't start.** The game stops with "could not be loaded due to a missing or conflicting dependency", on PCs and on the
 server. 1.0.1 fixes that.
+
+**1.0.3** also reads `XorberaxLegacy.json` from `CoopSettingsSync\Settings` on the server, and that file comes first.
 
 **1.0.2** keeps the accounts in the world's save when the server's part can't start (1.0.1 would have lost them at the next
 save), and fixes a crash and a wrong price when the scholar's menu is open past midnight.

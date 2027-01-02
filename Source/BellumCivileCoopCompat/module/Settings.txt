@@ -1,3 +1,4 @@
 Put BellumCivileSettings_v1.json from a player's PC in this folder on the server. You find it in
 Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\BellumCivile
+If you use Coop Settings Sync, put it in CoopSettingsSync\Settings instead. That one counts if both are there.
 Restart the server after a change. This folder does nothing on players' PCs.

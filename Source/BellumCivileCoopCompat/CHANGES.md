@@ -2,6 +2,11 @@
 
 Base: Bellum Civile Coop Compat 1.17.2 by PlueRyvius (folder `coop-compat` of https://github.com/PlueRyvius/ModderLords), made for Bellum Civile 1.5.9.
 
+## 1.18.3
+
+- Known problem: on a live server no world loads with this module. New `LoadWatch.cs` writes every error while a world loads to `BellumLoadErrors.log`, to find the cause.
+- The server also reads `BellumCivileSettings_v1.json` from the folder of Coop Settings Sync. That one comes first.
+
 ## 1.18.2
 
 - **A server could refuse every world, new ones too.** 1.18.1 left a file behind once Bellum had run on a server. If Bellum couldn't start later, no world was opened any more, whether it had Bellum or not. The save itself is now checked for Bellum's data, and only such a world is refused. An old `bellum-runs-on-this-server.txt` is ignored and can be deleted.

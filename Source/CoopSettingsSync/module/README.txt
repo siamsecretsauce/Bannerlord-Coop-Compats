@@ -1,4 +1,4 @@
-Coop Settings Sync 1.0.0 - for Bannerlord 1.5.7 and Bannerlord Coop 0.1.9
+Coop Settings Sync 1.0.1 - for Bannerlord 1.5.7 and Bannerlord Coop 0.1.9
 
 Gives every player the host's mod settings while they are on the server. Works with the game's own launcher.
 
@@ -11,7 +11,10 @@ INSTALL
 Players can still open Mod Options, but a changed setting jumps back to the server's. After they leave the server they
 have their own settings again.
 
-It only sets what the mods do on players' PCs. It doesn't make a mod run on the server.
+The server uses the same files for mods that run on it, and not the settings saved on the PC it runs on. Xorberax Coop
+Compat 1.0.3, Bellum Civile Coop Compat 1.18.3, Coop Server Mod Runner 1.0.1 and Useful Companions Coop Compat read them
+from this folder too, so one copy is enough. They need a server restart after a change.
+It doesn't make a mod run on the server.
 
 CoopSettingsSync.log in this folder says what was read and sent. Unofficial, GPL-3.0.
 Source: github.com/siamsecretsauce/Bannerlord-Coop-Compats

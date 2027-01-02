@@ -29,6 +29,10 @@ static class ServerTests
         {
             var folder = Path.Combine(Setup.Folder("BellumCivile.CoopCompat.Community"), "Settings");
             Directory.CreateDirectory(folder);
+            // This module's own file says something else: the shared folder of Coop Settings Sync comes first.
+            File.WriteAllText(Path.Combine(folder, "BellumCivileSettings_v1.json"), "{ \"AdulthoodAge\": 18 }");
+            folder = Path.Combine(Path.GetDirectoryName(Setup.Folder("BellumCivile")), "CoopSettingsSync", "Settings", "Global");
+            Directory.CreateDirectory(folder);
             File.WriteAllText(Path.Combine(folder, "BellumCivileSettings_v1.json"), json);
         }
         var module = Setup.Load(server: true);

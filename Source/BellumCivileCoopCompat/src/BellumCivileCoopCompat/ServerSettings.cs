@@ -35,18 +35,17 @@ namespace BellumCivileCoopCompat
                 if (live != null)
                 {
                     // The host's own file for this server wins over what Mod Configuration Menu has loaded here.
-                    var own = Path.Combine(Installed.OwnFolder, "Settings", name);
-                    SubModule.Log(File.Exists(own) ? "Settings: " + Fill(live, File.ReadAllText(own)) + " of Bellum's settings read from " + own + " (Mod Configuration Menu runs on this server too)."
+                    var own = Chosen(name).FirstOrDefault(File.Exists);
+                    SubModule.Log(own != null ? "Settings: " + Fill(live, File.ReadAllText(own)) + " of Bellum's settings read from " + own + " (Mod Configuration Menu runs on this server too)."
                         : "Settings: Mod Configuration Menu runs on this server, so its settings are used.");
                     return;
                 }
 
                 var folder = (string)type.GetProperty("FolderName").GetValue(settings, null);
-                var file = new[]
+                var file = Chosen(name).Concat(new[]
                 {
-                    Path.Combine(Installed.OwnFolder, "Settings", name),
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Mount and Blade II Bannerlord", "Configs", "ModSettings", "Global", folder, name),
-                }.FirstOrDefault(File.Exists);
+                }).FirstOrDefault(File.Exists);
                 if (file == null) SubModule.Log("Settings: no " + name + " found, so Bellum's default settings are used on this server.");
                 else SubModule.Log("Settings: " + Fill(settings, File.ReadAllText(file)) + " of Bellum's settings read from " + file + ".");
 
@@ -57,6 +56,20 @@ namespace BellumCivileCoopCompat
                     harmony.Patch(method, transpiler: new HarmonyMethod(typeof(ServerSettings), nameof(Transpiler)));
             }
             catch (Exception ex) { SubModule.Log("Settings: Bellum's settings can't be read, so it uses its defaults: " + ex.GetBaseException().Message); }
+        }
+
+        /// <summary>The files the host chose for this server: the shared folder of Coop Settings Sync, then this module's own.</summary>
+        private static IEnumerable<string> Chosen(string name)
+        {
+            var found = new List<string>();
+            try
+            {
+                var shared = Path.Combine(Path.GetDirectoryName(Installed.OwnFolder) ?? "", "CoopSettingsSync", "Settings");
+                if (Directory.Exists(shared)) found.AddRange(Directory.GetFiles(shared, name, SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).Reverse());
+            }
+            catch (Exception ex) { SubModule.Log("Settings: the folder of Coop Settings Sync can't be read: " + ex.Message); }
+            found.Add(Path.Combine(Installed.OwnFolder, "Settings", name));
+            return found;
         }
 
         private static object FromMcm(Type type)

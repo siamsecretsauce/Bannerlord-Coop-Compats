@@ -32,7 +32,7 @@ in their option files. Cultural Integration is made to count the realm of every 
 3. Turn it on at the bottom of the load order. Leave both mods, Mod Configuration Menu and UIExtenderEx turned on.
 4. If the server runs on another PC than the one you set the options on, copy `AutoResolveRebalanced.json` and
    `CulturalIntegration_v1.json` from `Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global` (look in its
-   subfolders too) into this module's `Settings` folder.
+   subfolders too) into this module's `Settings` folder, or into `CoopSettingsSync\Settings`, which comes first.
 5. Start the server and open `CoopServerModRunner.log` in the module's folder. Each mod should have a line with "running
    on the server".
 
